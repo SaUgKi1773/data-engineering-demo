@@ -30,6 +30,7 @@ SELECT
     'Q' || quarter(d)::INTEGER                            AS quarter,
     month(d)::INTEGER                                     AS month,
     monthname(d)                                          AS month_name,
+    strftime(d, '%Y-%m')                                  AS year_month,
     weekofyear(d)::INTEGER                                AS week_number,
     isodow(d)::INTEGER                                    AS day_of_week,
     dayname(d)                                            AS day_name,
@@ -61,15 +62,15 @@ LEFT JOIN season_ranges tur ON d::DATE BETWEEN tur.season_start AND tur.season_e
 SELECT * FROM calendar
 UNION ALL
 SELECT * FROM (VALUES
-    (-1, NULL::DATE, NULL::INTEGER, 'Unknown Quarter', NULL::INTEGER, 'Unknown Month',
+    (-1, NULL::DATE, NULL::INTEGER, 'Unknown Quarter', NULL::INTEGER, 'Unknown Month', 'Unknown Year Month',
      NULL::INTEGER, NULL::INTEGER, 'Unknown Day', 'Unknown Day Type',
      'Unknown Season', false, 'Unknown Season', false, 'Unknown Season', false,
      'Unknown Season', false, 'Unknown Season', false, 'Unknown Season', false),
-    (-2, NULL::DATE, NULL::INTEGER, 'Not Applicable Quarter', NULL::INTEGER, 'Not Applicable Month',
+    (-2, NULL::DATE, NULL::INTEGER, 'Not Applicable Quarter', NULL::INTEGER, 'Not Applicable Month', 'Not Applicable Year Month',
      NULL::INTEGER, NULL::INTEGER, 'Not Applicable Day', 'Not Applicable Day Type',
      'Not Applicable Season', false, 'Not Applicable Season', false, 'Not Applicable Season', false,
      'Not Applicable Season', false, 'Not Applicable Season', false, 'Not Applicable Season', false)
-) s(date_sk, date, year, quarter, month, month_name, week_number, day_of_week, day_name,
+) s(date_sk, date, year, quarter, month, month_name, year_month, week_number, day_of_week, day_name,
     is_weekend, season, is_current_season, season_denmark, is_current_season_denmark,
     season_scotland, is_current_season_scotland,
     season_spain, is_current_season_spain, season_mexico, is_current_season_mexico,

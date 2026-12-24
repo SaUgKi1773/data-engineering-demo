@@ -17,22 +17,18 @@ select distinct club, club_code from scotland.mart_club_transfer_log
 ```
 
 ```sql years
-select distinct cast(transfer_year as integer) as transfer_year,
-  (cast(transfer_year as integer) = year(current_date)) as is_current
-from scotland.mart_club_transfer_log
-order by is_current desc, transfer_year desc
+select distinct year from scotland.mart_calendar_month order by year desc
 ```
 
-```sql windows
-select transfer_window from (
-  select distinct transfer_window,
-    case transfer_window
-      when 'Summer Window' then 1
-      when 'Winter Window' then 2
-      else 3
-    end as ord
-  from scotland.mart_club_transfer_log
-) order by ord
+```sql default_year
+select max(year) as year from scotland.mart_calendar_month where year <= year(current_date)::varchar
+```
+
+```sql year_months
+select 'All Months' as year_month
+union all
+select year_month from scotland.mart_calendar_month where year in ${inputs.year.value}
+order by year_month desc
 ```
 
 ```sql teams
@@ -61,29 +57,29 @@ select * from (values ('Disclosed'), ('Undisclosed')) t(fee_disclosed)
 
 ```sql kpi
 -- Market level (each transfer counted once via DISTINCT) with a previous-year
--- benchmark. All filters except year define the set; curr = selected year, prev = year-1.
+-- benchmark. All filters except year and month define the set; curr = the selected years and
+-- months, prev = the same ones a year earlier. A deal can be in both (2025 + 2026).
 with base as (
-  select distinct transfer_id, transfer_year, fee_eur
+  select distinct transfer_id, transfer_year, year_month, fee_eur,
+    (left(year_month, 4)::int + 1)::varchar || substr(year_month, 5) as next_year_month
   from scotland.mart_club_transfer_log
   where ('All Teams' in ${inputs.team.value} or club in ${inputs.team.value})
     and direction in ${inputs.direction.value}
     and transfer_type in ${inputs.type.value}
     and transfer_status in ${inputs.status.value}
-    and transfer_window in ${inputs.window.value}
     and fee_disclosed in ${inputs.fee.value}
-    and transfer_year in (${inputs.year.value}, ${inputs.year.value} - 1)
 ),
 curr as (
   select count(*) as deals, round(sum(fee_eur) / 1e6, 2) as total_m,
     count(*) filter (where fee_eur > 0) as paid,
     round(avg(fee_eur) filter (where fee_eur > 0) / 1e6, 2) as avg_m
-  from base where transfer_year = ${inputs.year.value}
+  from base where transfer_year in ${inputs.year.value} and ('All Months' in ${inputs.year_month.value} or year_month in ${inputs.year_month.value})
 ),
 prev as (
   select count(*) as deals, round(sum(fee_eur) / 1e6, 2) as total_m,
     count(*) filter (where fee_eur > 0) as paid,
     round(avg(fee_eur) filter (where fee_eur > 0) / 1e6, 2) as avg_m
-  from base where transfer_year = ${inputs.year.value} - 1
+  from base where left(next_year_month, 4) in ${inputs.year.value} and ('All Months' in ${inputs.year_month.value} or next_year_month in ${inputs.year_month.value})
 )
 select
   curr.deals, curr.total_m, curr.avg_m, curr.paid,
@@ -98,12 +94,11 @@ from curr cross join prev
 ```sql by_club
 with f as (
   select * from scotland.mart_club_transfer_log
-  where transfer_year = ${inputs.year.value}
+  where transfer_year in ${inputs.year.value} and ('All Months' in ${inputs.year_month.value} or year_month in ${inputs.year_month.value})
     and ('All Teams' in ${inputs.team.value} or club in ${inputs.team.value})
     and direction in ${inputs.direction.value}
     and transfer_type in ${inputs.type.value}
     and transfer_status in ${inputs.status.value}
-    and transfer_window in ${inputs.window.value}
     and fee_disclosed in ${inputs.fee.value}
 ),
 agg as (
@@ -127,12 +122,11 @@ select club,
   count(*) filter (where direction = 'Incoming') as incoming,
   count(*) filter (where direction = 'Outgoing') as outgoing
 from scotland.mart_club_transfer_log
-where transfer_year = ${inputs.year.value}
+where transfer_year in ${inputs.year.value} and ('All Months' in ${inputs.year_month.value} or year_month in ${inputs.year_month.value})
   and ('All Teams' in ${inputs.team.value} or club in ${inputs.team.value})
   and direction in ${inputs.direction.value}
   and transfer_type in ${inputs.type.value}
   and transfer_status in ${inputs.status.value}
-  and transfer_window in ${inputs.window.value}
   and fee_disclosed in ${inputs.fee.value}
 group by club
 having count(*) > 0
@@ -141,7 +135,7 @@ limit 8
 ```
 
 ```sql trend_year
--- Time series: not affected by the Year filter (it is the time axis); other filters apply.
+-- Time series: not affected by the Year and Year-Month filters (it is the time axis); other filters apply.
 with base as (
   select distinct transfer_id, transfer_year, fee_eur
   from scotland.mart_club_transfer_log
@@ -149,10 +143,9 @@ with base as (
     and direction in ${inputs.direction.value}
     and transfer_type in ${inputs.type.value}
     and transfer_status in ${inputs.status.value}
-    and transfer_window in ${inputs.window.value}
     and fee_disclosed in ${inputs.fee.value}
 )
-select cast(transfer_year as integer)::varchar as transfer_year,
+select transfer_year,
   count(*)                     as transfers,
   round(sum(fee_eur) / 1e6, 2) as total_value_m
 from base group by 1 order by 1
@@ -164,12 +157,11 @@ select player_name, player_photo, club, partner,
   round(fee_eur / 1e6, 2) as fee_m
 from scotland.mart_club_transfer_log
 where direction = 'Incoming' and fee_eur > 0
-  and transfer_year = ${inputs.year.value}
+  and transfer_year in ${inputs.year.value} and ('All Months' in ${inputs.year_month.value} or year_month in ${inputs.year_month.value})
   and ('All Teams' in ${inputs.team.value} or club in ${inputs.team.value})
   and direction in ${inputs.direction.value}
   and transfer_type in ${inputs.type.value}
   and transfer_status in ${inputs.status.value}
-  and transfer_window in ${inputs.window.value}
   and fee_disclosed in ${inputs.fee.value}
 order by fee_eur desc
 limit 1
@@ -181,12 +173,11 @@ select player_name, player_photo, club, partner,
   round(fee_eur / 1e6, 2) as fee_m
 from scotland.mart_club_transfer_log
 where direction = 'Outgoing' and fee_eur > 0
-  and transfer_year = ${inputs.year.value}
+  and transfer_year in ${inputs.year.value} and ('All Months' in ${inputs.year_month.value} or year_month in ${inputs.year_month.value})
   and ('All Teams' in ${inputs.team.value} or club in ${inputs.team.value})
   and direction in ${inputs.direction.value}
   and transfer_type in ${inputs.type.value}
   and transfer_status in ${inputs.status.value}
-  and transfer_window in ${inputs.window.value}
   and fee_disclosed in ${inputs.fee.value}
 order by fee_eur desc
 limit 1
@@ -197,23 +188,24 @@ select transfer_date, club, direction, transfer_type, transfer_status,
   player_name, player_age, position, partner, partner_country,
   case when fee_eur is null then null else round(fee_eur / 1e6, 2) end as fee_m
 from scotland.mart_club_transfer_log
-where transfer_year = ${inputs.year.value}
+where transfer_year in ${inputs.year.value} and ('All Months' in ${inputs.year_month.value} or year_month in ${inputs.year_month.value})
   and ('All Teams' in ${inputs.team.value} or club in ${inputs.team.value})
   and direction in ${inputs.direction.value}
   and transfer_type in ${inputs.type.value}
   and transfer_status in ${inputs.status.value}
-  and transfer_window in ${inputs.window.value}
   and fee_disclosed in ${inputs.fee.value}
 order by (fee_eur is null), fee_eur desc, transfer_date desc
 ```
 
-<p style="font-size:0.75rem;color:#6b7280;margin:0 0 1rem 0;font-style:italic;">Select a year and slice the transfer market — by window, team, direction, type, status or fee disclosure. Every section below updates to the selection.</p>
+<p style="font-size:0.75rem;color:#6b7280;margin:0 0 1rem 0;font-style:italic;">Select years and months and slice the transfer market — by team, direction, type, status or fee disclosure. Every section below updates to the selection.</p>
 
 <div class="flex flex-wrap gap-3 items-end mb-2">
-  {#key years[0]?.transfer_year}
-  <Dropdown data={years} name=year value=transfer_year order="transfer_year desc" defaultValue={years[0]?.transfer_year} title="Year" />
+  {#key default_year[0]?.year}
+  <Dropdown data={years} name=year value=year multiple=true order="value desc" defaultValue={[default_year[0]?.year]} title="Year" />
   {/key}
-  <Dropdown data={windows} name=window value=transfer_window multiple=true selectAllByDefault=true title="Transfer Window" />
+  {#key inputs.year.value}
+  <Dropdown data={year_months} name=year_month value=year_month multiple=true order="value desc" defaultValue={['All Months']} title="Year-Month" />
+  {/key}
   <Dropdown data={teams} name=team value=club multiple=true defaultValue={['All Teams']} title="Team" />
 </div>
 
@@ -229,7 +221,7 @@ order by (fee_eur is null), fee_eur desc, transfer_date desc
   </div>
 </details>
 
-## Transfer Intelligence — {inputs.year.value}
+## Transfer Intelligence — {inputs.year_month.label && inputs.year_month.label !== 'All Months' ? inputs.year_month.label : inputs.year.label}
 
 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 my-5">
   <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-4 flex flex-col">
@@ -242,7 +234,7 @@ order by (fee_eur is null), fee_eur desc, transfer_date desc
   </div>
   <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-4 flex flex-col">
     <div class="text-gray-400 text-xs uppercase tracking-wide text-center">Total Deal Amount</div>
-    <div class="text-3xl font-black text-gray-900 leading-none mt-2 text-center">€{kpi[0]?.total_m}m</div>
+    <div class="text-3xl font-black text-gray-900 leading-none mt-2 text-center">€{kpi[0]?.total_m ?? '—'}m</div>
     <div class="flex justify-between items-center mt-3">
       <span class="text-[11px] text-gray-400">Prev: €{kpi[0]?.prev_total_m ?? '—'}m</span>
       {#if kpi[0]?.total_ratio != null}<span class="text-sm font-bold {kpi[0].total_ratio >= 1 ? 'text-green-600' : 'text-red-500'}">{kpi[0].total_ratio >= 1 ? '▲' : '▼'}</span>{/if}
