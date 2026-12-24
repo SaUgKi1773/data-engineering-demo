@@ -902,7 +902,7 @@ order by val desc
     colorPalette={['#3b82f6']}
     swapXY=true
     sort=false
-    fmt={(inputs.attack_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
+    yFmt={(inputs.attack_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
 />
 
 </div>
@@ -926,7 +926,7 @@ order by val desc
     colorPalette={['#06b6d4']}
     swapXY=true
     sort=false
-    fmt={(inputs.creativity_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
+    yFmt={(inputs.creativity_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
 />
 
 </div>
@@ -952,7 +952,7 @@ order by val desc
     colorPalette={['#8b5cf6']}
     swapXY=true
     sort=false
-    fmt={(inputs.possession_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
+    yFmt={(inputs.possession_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
 />
 
 </div>
@@ -976,7 +976,7 @@ order by val desc
     colorPalette={['#f97316']}
     swapXY=true
     sort=false
-    fmt={(inputs.defense_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
+    yFmt={(inputs.defense_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
 />
 
 </div>
@@ -1002,7 +1002,7 @@ order by val desc
     colorPalette={['#14b8a6']}
     swapXY=true
     sort=false
-    fmt={(inputs.physicality_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
+    yFmt={(inputs.physicality_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
 />
 
 </div>
@@ -1024,7 +1024,7 @@ order by val desc
     colorPalette={['#22c55e']}
     swapXY=true
     sort=false
-    fmt={(inputs.winning_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
+    yFmt={(inputs.winning_measure.value || '').endsWith('_pct') ? '0.0%' : '0.00'}
 />
 
 </div>
