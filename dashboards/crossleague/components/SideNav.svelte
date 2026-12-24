@@ -83,8 +83,8 @@
         {#each externalLinks as link}
           <a
             href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
+            target={link.sameTab ? undefined : '_blank'}
+            rel={link.sameTab ? undefined : 'noopener noreferrer'}
             title={link.label}
             aria-label={link.label}
             class="flex h-8 w-8 flex-none items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"

@@ -10,7 +10,7 @@ title: About This Project
 
 ## The Idea
 
-I am **Salih Ugur Kimilli**, a data engineer who loves turning raw data into insights. This site started life as [Superliga Analytics](https://saugki1773.github.io/data-engineering-blog/) — an end-to-end data engineering project for Danish football built entirely on free, open-source tools: no vendor lock-in, no cloud bills.
+I am **Salih Ugur Kimilli**, a data engineer who loves turning raw data into insights. This site started life as <a class="markdown" href="https://saugki1773.github.io/data-engineering-blog/" target="_blank" rel="noopener noreferrer">Superliga Analytics</a> — an end-to-end data engineering project for Danish football built entirely on free, open-source tools: no vendor lock-in, no cloud bills.
 
 Then came the first feature request from an actual user: *"I would like to see the statistics for the Scottish league too."* The data pipeline had been built league-agnostic, so the **Scottish Premiership** — with its famous split, its 38-round rhythm, and the fiercest rivalry in football — became the second league in the family.
 
@@ -20,7 +20,7 @@ That's how this site was born.
 
 A fully automated data pipeline that:
 
-- Ingests live match data from [Sportmonks](https://www.sportmonks.com/) into a **MotherDuck** cloud data warehouse
+- Ingests live match data from <a class="markdown" href="https://www.sportmonks.com/" target="_blank" rel="noopener noreferrer">Sportmonks</a> into a **MotherDuck** cloud data warehouse
 - Transforms raw JSON through **Bronze → Silver → Gold** layers using **dbt**
 - Serves analytics via this **Evidence.dev** dashboard, deployed on **Vercel**
 - Runs nightly via **GitHub Actions**

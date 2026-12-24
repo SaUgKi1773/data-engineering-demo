@@ -191,7 +191,7 @@ order by n desc
     pointName=stadium_name
     tooltipType=click
     basemap={'https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=cb1_2in6_1_8b3a8f5c5310792e13801c7f'}
-    attribution={'&copy; <a href="https://carto.com/attributions">CARTO</a>, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}
+    attribution={'&copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'}
     colorPalette={surfacePalette(stadium_stats)}
     legendType=categorical
     legendTitle="Stadium Surface"
