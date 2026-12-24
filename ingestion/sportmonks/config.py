@@ -3,11 +3,19 @@ import os
 API_BASE      = "https://api.sportmonks.com/v3/football"
 CORE_API_BASE = "https://api.sportmonks.com/v3/core"
 
-# Leagues in scope — both included on the current free plan:
-#   271 = Danish Superliga, 501 = Scottish Premiership
+# Leagues in scope — all included on the current free plan. Adding a league is
+# one entry here; the engine, the regions filter and the season scope read it.
+#   country_id    Sportmonks country, scopes core_regions
+#   first_season  first season year to load. England and Germany start in 2020
+#                 like the Highlightly leagues, although the API goes further back.
 # (play-off competitions 1659 / 513 are deliberately excluded)
-LEAGUE_IDS        = [271, 501]
-FIRST_SEASON_YEAR = 2010
+LEAGUES = {
+    271: {"name": "Superliga",      "country": "Denmark",  "country_id": 320,  "first_season": 2010},
+    501: {"name": "Premiership",    "country": "Scotland", "country_id": 1161, "first_season": 2010},
+    8:   {"name": "Premier League", "country": "England",  "country_id": 462,  "first_season": 2020},
+    82:  {"name": "Bundesliga",     "country": "Germany",  "country_id": 11,   "first_season": 2020},
+}
+LEAGUE_IDS        = list(LEAGUES)
 MAX_RETRIES       = 8
 REQUEST_TIMEOUT   = 120  # seconds per HTTP request
 PER_PAGE          = 25   # the API silently caps page size at 25 — asking for more
@@ -44,8 +52,8 @@ DEFAULT_DB_PATH = os.path.join(_PROJECT_ROOT, "superligaen_dev.duckdb")
 #   - Pagination: per_page is capped at 25; API returns HTTP 400 past the last
 #     page (not a real error — api.py treats it as the stop signal)
 #   - Fixture date-range endpoint: max ~100 days per window → use 90-day chunks
-#   - Fixture date-range endpoint: ignores the leagueIds query param →
-#     filter client-side on league_id ∈ LEAGUE_IDS
+#   - Fixture date-range endpoint: ignores the leagueIds query param, but
+#     honours filters=fixtureLeagues:<ids> → see `league_api_filter` below
 
 # ── Master Endpoint Manifest ────────────────────────────────────────────────────
 #
@@ -64,6 +72,9 @@ DEFAULT_DB_PATH = os.path.join(_PROJECT_ROOT, "superligaen_dev.duckdb")
 #             Contains ALL documented 'Available Includes' for this entity.
 # context_key : if set, engine caches the loaded records under this context key
 #               (used by later entries that need stage_map / round_map / team_map)
+# league_api_filter : name of the API filter that takes league ids. The engine
+#               fills in the run's league scope, so out-of-scope leagues never
+#               cost a request.
 # modes     : which run modes activate this entry — all entries currently run in
 #             both "full" and "incremental".  The delete strategy (not modes) is
 #             what determines the refresh granularity on each run.
@@ -121,9 +132,11 @@ ENDPOINT_MANIFEST = [
         "delete":       "global",
         "includes":     "",
         # Filter to league countries only — global dataset is 3000+ rows.
-        # 320 = Denmark, 1161 = Scotland (Scotland currently has 0 regions
-        # in the core data, but keep it in the filter for when that changes).
-        "extra_params": {"filters": "regionCountries:320,1161"},
+        # Some countries (Scotland) have 0 regions in the core data today.
+        "extra_params": {
+            "filters": "regionCountries:"
+                       + ",".join(str(l["country_id"]) for l in LEAGUES.values())
+        },
         "modes":        ["full", "incremental"],
     },
     # core_cities excluded — the API ignores the country_id filter param,
@@ -174,7 +187,7 @@ ENDPOINT_MANIFEST = [
     {
         "table":    "sportmonks__seasons",
         # Extracts the seasons[] array from each league response (one call per
-        # league in LEAGUE_IDS) and filters by FIRST_SEASON_YEAR.  Also populates
+        # league in LEAGUE_IDS) and filters by its first_season.  Also populates
         # ctx.all_seasons / ctx.current_seasons (one current season PER league)
         # so subsequent season_based entries know which seasons to iterate.
         "path":     "/leagues/{league_id}",
@@ -351,11 +364,11 @@ ENDPOINT_MANIFEST = [
 
     # ══════════════════════════════════════════════════════════════════════════
     # FOOTBALL API — Fixtures  (date-window; 90-day chunks or rolling window)
-    # Fetches all leagues in each window, filters to LEAGUE_IDS client-side
-    # (the API's leagueIds param is unreliable on the date-range endpoint).
+    # Asks for the run's leagues only. The client-side league filter stays as a
+    # guard, so a filter the API stops honouring costs requests, not wrong rows.
     # Full mode merges overlapping season date ranges across leagues so each
-    # calendar window is fetched exactly once even though the Danish and
-    # Scottish seasons run in parallel.
+    # calendar window is fetched exactly once even though the leagues' seasons
+    # run in parallel.
     # ══════════════════════════════════════════════════════════════════════════
 
     {
@@ -363,6 +376,7 @@ ENDPOINT_MANIFEST = [
         "path":     "/fixtures/between/{from_date}/{to_date}",
         "strategy": "date_based",
         "delete":   "date_window",
+        "league_api_filter": "fixtureLeagues",
         "includes": (
             # Scores + sub-entities
             "scores;scores.type;scores.participant;scores.fixture;"

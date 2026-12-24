@@ -581,6 +581,7 @@ Marts are many small, purpose-built SQL sources rather than a few shared ones: e
 ├── scripts/
 │   ├── push_to_prod.py         # Push local DuckDB → MotherDuck (schema-selective)
 │   ├── pull_from_prod.py       # Pull MotherDuck → local DuckDB
+│   ├── append_bronze.py        # Add locally loaded history to bronze; only ever inserts
 │   ├── refresh_share.py        # Mirror prod gold → the public share database
 │   └── generate_globe_data.py  # Regenerate the hub globe geometry (run on roster change)
 │
