@@ -31,6 +31,10 @@
     -#}
     (CASE
         WHEN {{ league_id_col }} IN (271, 501) THEN {{ stage_type_col }} = 'GROUP_STAGE'
+        -- Premier League and Bundesliga: one GROUP_STAGE regular season. The
+        -- Bundesliga relegation play-off is not in the feed; if it ever
+        -- arrives as a knock-out stage, it stays out like Denmark's.
+        WHEN {{ league_id_col }} IN (8, 82) THEN {{ stage_type_col }} = 'GROUP_STAGE'
         -- Highlightly leagues (La Liga, Süper Lig, Liga MX): the feed is
         -- queried per league id, so every fixture it returns belongs to that
         -- domestic competition. Liga MX's liguilla is included deliberately —
@@ -47,14 +51,14 @@
         Drives both dim_match.match_type and fct_team_matches.points_earned, so
         the two can never disagree about the same fixture.
 
-        Identical to is_league_match for Denmark and Scotland: everything in
+        Identical to is_league_match for the Sportmonks leagues: everything in
         scope also awards points. Liga MX will be the first divergence — the
         liguilla is a league match, but the Apertura/Clausura table is the 17
         regular rounds only, so a semifinal win adds nothing to it and those
         fixtures must carry NULL points.
     -#}
     (CASE
-        WHEN {{ league_id_col }} IN (271, 501) THEN {{ stage_type_col }} = 'GROUP_STAGE'
+        WHEN {{ league_id_col }} IN (271, 501, 8, 82) THEN {{ stage_type_col }} = 'GROUP_STAGE'
         -- Spain and Turkey are pure double round-robins: every fixture in the
         -- feed is a numbered league round and every one awards points.
         WHEN {{ league_id_col }} IN (119924, 173537) THEN TRUE

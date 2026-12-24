@@ -167,6 +167,20 @@ erDiagram
         boolean is_weekend
         varchar season
         boolean is_current_season
+        varchar season_denmark
+        boolean is_current_season_denmark
+        varchar season_scotland
+        boolean is_current_season_scotland
+        varchar season_spain
+        boolean is_current_season_spain
+        varchar season_mexico
+        boolean is_current_season_mexico
+        varchar season_turkey
+        boolean is_current_season_turkey
+        varchar season_england
+        boolean is_current_season_england
+        varchar season_germany
+        boolean is_current_season_germany
     }
 
     dim_time {
