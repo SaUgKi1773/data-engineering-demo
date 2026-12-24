@@ -1268,20 +1268,12 @@ order by minute_bucket_sort
     data={goals_by_slot}
     x=period_of_day
     y=goals_per_match
-    series=period_of_day
     title="Goals per Match by Time of Day"
     xAxisTitle="Time of Day"
     yAxisTitle="Goals / Match"
-    legend=false
+    colorPalette={['#3b82f6']}
     sort=false
-    echartsOptions={{
-      xAxis: {data: ['Morning', 'Noon', 'Afternoon', 'Evening', 'Night']},
-      series: goals_by_slot.map(row => ({
-        itemStyle: {
-          color: ({Morning:'#10b981', Noon:'#f97316', Afternoon:'#fbbf24', Evening:'#3b82f6', Night:'#6366f1'})[row.period_of_day]
-        }
-      }))
-    }}
+    echartsOptions={{xAxis: {data: ['Morning', 'Noon', 'Afternoon', 'Evening', 'Night']}}}
 />
 
 </div>
