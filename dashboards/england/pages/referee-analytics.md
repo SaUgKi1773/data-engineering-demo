@@ -126,7 +126,7 @@ where mc.referee_name = '${inputs.referee.value}'
 order by mc.match_date desc
 ```
 
-<p style="font-size:0.85rem;color:#4b5563;margin:0 0 1.25rem 0;">A season-long read on how the Superliga is officiated — the discipline every referee brings to a match, how evenly they treat home and away sides, and the growing footprint of VAR. Pick a season to reset the league landscape, then drop into any referee for their personal profile.</p>
+<p style="font-size:0.85rem;color:#4b5563;margin:0 0 1.25rem 0;">A season-long read on how the Premier League is officiated — the discipline every referee brings to a match, how evenly they treat home and away sides, and the growing footprint of VAR. Pick a season to reset the league landscape, then drop into any referee for their personal profile.</p>
 
 <div class="flex flex-wrap gap-3 items-end mb-6">
   {#key seasons[0]?.season}

@@ -241,7 +241,7 @@ Unlike the team radar which uses per-match averages, player scores are calculate
 ## Competition Format
 
 <div class="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
-  <div class="p-3"><div class="font-semibold text-sm">League Table</div><div class="text-sm text-gray-500 mt-0.5">Twenty clubs play each other twice, home and away: 38 rounds and 380 matches. There is no split and no play-off. Clubs level on points are ranked by goal difference, then goals scored.</div></div>
+  <div class="p-3"><div class="font-semibold text-sm">League Table</div><div class="text-sm text-gray-500 mt-0.5">Twenty clubs play each other twice, home and away: 38 rounds and 380 matches. Clubs level on points are ranked by goal difference, then goals scored.</div></div>
   <div class="p-3"><div class="font-semibold text-sm">Round</div><div class="text-sm text-gray-500 mt-0.5">The matchday number within the season, from 1 to 38. Postponed matches keep their original round number.</div></div>
   <div class="p-3"><div class="font-semibold text-sm">Season</div><div class="text-sm text-gray-500 mt-0.5">Displayed as e.g. 2025/26, referring to the football season that started in summer 2025</div></div>
 </div>
