@@ -12,7 +12,7 @@ on:
           - incremental
           - full-load
       leagues:
-        description: "League scope (271 = Danish Superliga, 501 = Scottish Premiership)"
+        description: "League scope (271 = Superliga, 501 = Premiership, 8 = Premier League, 82 = Bundesliga)"
         required: true
         default: "all"
         type: choice
@@ -20,8 +20,15 @@ on:
           - all
           - "271"
           - "501"
+          - "8"
+          - "82"
       seasons:
         description: 'Season names, comma-separated (e.g. "2015/2016,2016/2017"). Empty = all in scope. Use with full-load.'
+        required: false
+        default: ""
+        type: string
+      tables:
+        description: "Bronze tables, comma-separated. Empty = all. Name them for a history load: all tables also walks every club's transfers and every round's statistics."
         required: false
         default: ""
         type: string
@@ -56,6 +63,7 @@ jobs:
         env:
           LEAGUES: ${{ github.event.inputs.leagues }}
           SEASONS: ${{ github.event.inputs.seasons }}
+          TABLES: ${{ github.event.inputs.tables }}
           SPORTMONKS_API_KEY: ${{ secrets.SPORTMONKS_API_KEY }}
           MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
         run: |
@@ -71,6 +79,10 @@ jobs:
           SEASONS="${SEASONS// /}"   # "2015/2016, 2016/2017" → no stray word-splits
           if [ -n "$SEASONS" ]; then
             ARGS="$ARGS --seasons $SEASONS"
+          fi
+          TABLES="${TABLES// /}"
+          if [ -n "$TABLES" ]; then
+            ARGS="$ARGS --tables $TABLES"
           fi
           DB="md:${{ github.event.inputs.target_db || 'superligaen' }}"
           echo "Running: python run.py $ARGS --db $DB"

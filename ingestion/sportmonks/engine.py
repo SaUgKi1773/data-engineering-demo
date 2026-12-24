@@ -44,9 +44,9 @@ from config import (
     API_BASE,
     DATE_CHUNK_DAYS,
     ENDPOINT_MANIFEST,
-    FIRST_SEASON_YEAR,
     INCREMENTAL_DAYS_BACK,
     INCREMENTAL_DAYS_FORWARD,
+    LEAGUES,
     LEAGUE_IDS,
 )
 from db import delete_global, delete_by_season, delete_by_date, insert_batch
@@ -155,7 +155,7 @@ class _Context:
         # out-of-scope leagues' rows survive the run.
         self.league_subset: bool = set(self.league_scope) != set(LEAGUE_IDS)
         self.season_scope: set = set(seasons) if seasons else None  # season names
-        self.all_seasons: list = []      # iterated seasons (>= FIRST_SEASON_YEAR, in scope)
+        self.all_seasons: list = []      # iterated seasons (>= the league's first_season, in scope)
         self.current_seasons: list = []  # one current season PER league (is_current or latest)
         self.season_league: dict = {}    # {season_id: league_id}
         self.stage_map: dict = {}        # {season_id: [stage, ...]}
@@ -201,7 +201,7 @@ def _handle_static(conn, entry: dict, ctx: _Context) -> int:
 def _handle_seasons_from_league(conn, entry: dict, ctx: _Context) -> list:
     """
     For each league in scope: fetch the league record with include=seasons,
-    extract the seasons[] array, and filter by FIRST_SEASON_YEAR.  Persist the
+    extract the seasons[] array, and filter by the league's first_season.  Persist the
     league's COMPLETE season list (bronze stays whole even on --seasons runs)
     and populate ctx.all_seasons / ctx.current_seasons (one current season per
     league) / ctx.season_league so season-based entries iterate correctly.
@@ -214,8 +214,9 @@ def _handle_seasons_from_league(conn, entry: dict, ctx: _Context) -> list:
             entry["path"].format(league_id=league_id),
             {"include": "seasons"}, _base(entry),
         )["data"]["seasons"]
+        first_season = LEAGUES[league_id]["first_season"]
         seasons = sorted(
-            [s for s in raw if int(s["name"][:4]) >= FIRST_SEASON_YEAR],
+            [s for s in raw if int(s["name"][:4]) >= first_season],
             key=lambda s: s["starting_at"],
         )
         insert_batch(conn, entry["table"], _rows(seasons, league_id=league_id))
@@ -368,12 +369,18 @@ def _fetch_date_window(conn, entry: dict, ctx: _Context,
                                             and carry no league_id, e.g.
                                             transfers)
       date_field    (str, default "starting_at") — field to store as _fixture_date
+      league_api_filter (str)             — API filter that takes league ids; sent
+                                            with the run's league scope
     Returns 400 from the API if the window is empty — treated as zero rows.
     """
+    params = _params(entry)
+    if entry.get("league_api_filter"):
+        ids = ",".join(str(i) for i in ctx.league_scope)
+        params["filters"] = f"{entry['league_api_filter']}:{ids}"
     try:
         records = get_paginated(
             entry["path"].format(from_date=from_date, to_date=to_date),
-            _params(entry),
+            params,
             _base(entry),
         )
     except requests.HTTPError as exc:

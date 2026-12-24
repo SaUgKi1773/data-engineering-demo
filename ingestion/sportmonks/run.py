@@ -25,7 +25,7 @@ Modes
 Both modes load every table.  The difference is refresh granularity, driven by
 each table's delete strategy in ENDPOINT_MANIFEST:
 
-  full          Complete historical load from FIRST_SEASON_YEAR onwards.
+  full          Complete historical load from each league's first_season onwards.
                   global tables   → full truncate + reload
                   seasonal tables → all in-scope seasons deleted + reloaded
                   fixtures        → all season date ranges in 90-day chunks
