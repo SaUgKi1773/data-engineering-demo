@@ -6,11 +6,13 @@
 
 -- Full-refresh memory workaround: DuckDB processes UNION ALL branches sequentially,
 -- so splitting by season keeps peak memory to ~one season at a time instead of all 3317 rows.
+-- The season list comes from the _season_id column, not from raw_json: this query
+-- also runs on every dbt compile, and parsing all the JSON can exhaust MotherDuck.
 {% if execute %}
     {% set season_result = run_query(
-        "SELECT DISTINCT (raw_json->>'season_id')::INTEGER AS season_id
+        "SELECT DISTINCT _season_id AS season_id
          FROM " ~ source('bronze', 'sportmonks__fixtures') ~
-        " WHERE raw_json->>'season_id' IS NOT NULL
+        " WHERE _season_id IS NOT NULL
          ORDER BY 1"
     ) %}
     {% set season_ids = season_result.columns[0].values() %}
