@@ -48,7 +48,7 @@
       <!-- The five, in the fixed order the hues were assigned. Doubles as the key. -->
       <div class="flex flex-wrap items-center justify-center gap-2">
         {#each leagues as l}
-          <a href={l.site_url} target="_blank" rel="noopener"
+          <a href={l.site_url}
              class="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 no-underline transition-colors hover:border-white/40 hover:bg-white/10">
             <span class="h-2 w-2 flex-none rounded-full" style="background:{l.colour}"></span>
             <span class="text-[11px] font-semibold text-white/90">{l.code}</span>

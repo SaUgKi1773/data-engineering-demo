@@ -24,5 +24,5 @@
     <a href="https://www.linkedin.com/in/salih-ugur-kimilli-since1773/" target="_blank" class="text-xs text-gray-400 hover:text-gray-600 no-underline">LinkedIn</a>
   </div>
   <p class="text-gray-500 text-sm mb-2">Built in beautiful Farum, Denmark — free for the whole world, forever.</p>
-  <p class="text-gray-400 text-xs mb-0">© 2026 <a href="https://krogvadanalyticshub.vercel.app/" target="_blank" rel="noreferrer" class="text-gray-400 no-underline transition-colors hover:text-gray-600">Krogvad Analytics Hub</a> · Data updated {lastUpdated ?? '–'}</p>
+  <p class="text-gray-400 text-xs mb-0">© 2026 <a href="https://krogvadanalyticshub.vercel.app/" class="text-gray-400 no-underline transition-colors hover:text-gray-600">Krogvad Analytics Hub</a> · Data updated {lastUpdated ?? '–'}</p>
 </div>

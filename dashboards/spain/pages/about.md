@@ -10,7 +10,7 @@ title: About This Project
 
 ## The Idea
 
-I am **Salih Ugur Kimilli**, a data engineer who loves turning raw data into insights. This site started life as [Superliga Analytics](https://saugki1773.github.io/data-engineering-blog/) — an end-to-end data engineering project for Danish football, built entirely on free, open-source tools: no vendor lock-in, no cloud bills.
+I am **Salih Ugur Kimilli**, a data engineer who loves turning raw data into insights. This site started life as <a class="markdown" href="https://saugki1773.github.io/data-engineering-blog/" target="_blank" rel="noopener noreferrer">Superliga Analytics</a> — an end-to-end data engineering project for Danish football, built entirely on free, open-source tools: no vendor lock-in, no cloud bills.
 
 **La Liga** needed no special justification. It is one of the most-watched leagues in the world, and after a Danish league, a Scottish one, a Mexican one and a Turkish one, the pipeline had been proven against enough odd shapes — a championship split, two tournaments and a knockout, a league that keeps changing size — that a straight 20-club double round-robin was the easy part. What it offered instead was depth: six full seasons, 380 matches each, every one of them complete.
 
@@ -22,7 +22,7 @@ That's how this site was born.
 
 A fully automated data pipeline that:
 
-- Ingests live match data from [Sportmonks](https://www.sportmonks.com/) and [Highlightly](https://soccer.highlightly.net/) into a **MotherDuck** cloud data warehouse
+- Ingests live match data from <a class="markdown" href="https://www.sportmonks.com/" target="_blank" rel="noopener noreferrer">Sportmonks</a> and <a class="markdown" href="https://soccer.highlightly.net/" target="_blank" rel="noopener noreferrer">Highlightly</a> into a **MotherDuck** cloud data warehouse
 - Conforms both providers onto shared keys, so a club is one club no matter who reported it
 - Transforms raw JSON through **Bronze → Silver → Gold** layers using **dbt**
 - Serves analytics via this **Evidence.dev** dashboard, deployed on **Vercel**

@@ -10,7 +10,7 @@ title: About This Project
 
 ## The Idea
 
-I am **Salih Ugur Kimilli**, a data engineer who loves turning raw data into insights. This site started life as [Superliga Analytics](https://saugki1773.github.io/data-engineering-blog/) — an end-to-end data engineering project for Danish football, built entirely on free, open-source tools: no vendor lock-in, no cloud bills.
+I am **Salih Ugur Kimilli**, a data engineer who loves turning raw data into insights. This site started life as <a class="markdown" href="https://saugki1773.github.io/data-engineering-blog/" target="_blank" rel="noopener noreferrer">Superliga Analytics</a> — an end-to-end data engineering project for Danish football, built entirely on free, open-source tools: no vendor lock-in, no cloud bills.
 
 I am from Turkey, and once the pipeline was running for other people's leagues I was curious to point it at my own — to run the same analysis on the Süper Lig and see what it said.
 
@@ -22,7 +22,7 @@ That's how this site was born.
 
 A fully automated data pipeline that:
 
-- Ingests live match data from [Sportmonks](https://www.sportmonks.com/) and [Highlightly](https://soccer.highlightly.net/) into a **MotherDuck** cloud data warehouse
+- Ingests live match data from <a class="markdown" href="https://www.sportmonks.com/" target="_blank" rel="noopener noreferrer">Sportmonks</a> and <a class="markdown" href="https://soccer.highlightly.net/" target="_blank" rel="noopener noreferrer">Highlightly</a> into a **MotherDuck** cloud data warehouse
 - Conforms both providers onto shared keys, so a club is one club no matter who reported it
 - Transforms raw JSON through **Bronze → Silver → Gold** layers using **dbt**
 - Serves analytics via this **Evidence.dev** dashboard, deployed on **Vercel**

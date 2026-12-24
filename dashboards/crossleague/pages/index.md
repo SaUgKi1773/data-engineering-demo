@@ -156,7 +156,7 @@ order by m.winning_margin desc, m.total_goals desc limit 7
   </Panel>
 </div>
 
-<a href="https://krogvadanalyticshub.vercel.app/" target="_blank" rel="noreferrer" class="group mt-10 mb-5 flex items-center gap-4 rounded-2xl px-5 py-4 no-underline transition-all duration-200 hover:shadow-md" style="background:#f5f5f7;">
+<a href="https://krogvadanalyticshub.vercel.app/" class="group mt-10 mb-5 flex items-center gap-4 rounded-2xl px-5 py-4 no-underline transition-all duration-200 hover:shadow-md" style="background:#f5f5f7;">
   <div>
     <div class="text-[11px] font-semibold uppercase tracking-widest text-gray-400">Part of</div>
     <div class="text-base font-bold tracking-tight text-gray-900">Krogvad Analytics Hub</div>
