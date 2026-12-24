@@ -478,7 +478,7 @@ The bus matrix shows which dimensions are conformed (shared) across business pro
 
 All dimension surrogate keys are **stable across runs** — new records get new SKs, existing records keep theirs. Sentinel rows (`-1 Unknown`, `-2 Not Applicable`) handle missing lookups, with all VARCHAR attributes filled with descriptive defaults (e.g. `'Unknown Stadium Country'`). Every `dim_*` table therefore has two more rows than it has real entities.
 
-Because gold is the product — every mart reads it, and surrogate keys live in incremental dimensions that must never be rebuilt — gold changes ship with evidence from `scripts/gold_verify.py`: snapshot prod gold, run the change locally, diff row counts, key stability and column values before it reaches a PR.
+Every mart reads gold, and its surrogate keys live in incremental dimensions, so those dimensions must never be rebuilt: a full refresh would hand out new keys and break the facts that point at them.
 
 ---
 
@@ -577,7 +577,6 @@ Marts are many small, purpose-built SQL sources rather than a few shared ones: e
 ├── scripts/
 │   ├── push_to_prod.py         # Push local DuckDB → MotherDuck (schema-selective)
 │   ├── pull_from_prod.py       # Pull MotherDuck → local DuckDB
-│   ├── gold_verify.py          # Snapshot/diff gold to prove a change did what it should
 │   ├── refresh_share.py        # Mirror prod gold → the public share database
 │   └── generate_globe_data.py  # Regenerate the hub globe geometry (run on roster change)
 │
