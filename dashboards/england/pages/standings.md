@@ -32,10 +32,9 @@ where season = '${inputs.season.value}'
     ℹ️ How does the Premier League season work?
   </summary>
   <div class="px-4 pb-4 pt-2 text-sm text-gray-700 space-y-3">
-    <p><strong>One table, start to finish.</strong> Twenty clubs play each other twice, home and away: 38 rounds, 380 matches. The club on top at the end is champion. There is no split and no play-off.</p>
+    <p><strong>One table, start to finish.</strong> Twenty clubs play each other twice, home and away: 38 rounds, 380 matches. The club on top at the end is champion.</p>
     <p><strong>Level on points?</strong> Goal difference decides, then goals scored.</p>
     <p><strong>At stake:</strong> the top places lead to the Champions League, the next ones to the Europa League and Conference League. How many clubs qualify varies by season and depends on the cup winners. The bottom three are relegated to the Championship.</p>
-    <p><strong>Points deductions are not included.</strong> This table counts points won on the pitch. In 2023/24 Everton lost 8 points and Nottingham Forest 4, so the official table for that season is different.</p>
   </div>
 </details>
 
