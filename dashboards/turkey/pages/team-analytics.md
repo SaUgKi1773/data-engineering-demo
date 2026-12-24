@@ -138,7 +138,6 @@ with cur as (
 prev_season as (
     select max(season) as season from turkey.mart_team_match
     where season < '${inputs.season.value}'
-      and team_name = '${inputs.team.value}'
 ),
 prev as (
     select
@@ -438,7 +437,9 @@ end
     <div class="text-3xl font-black text-center text-gray-900 flex-1 flex items-center justify-center">{k.goals_per_match}</div>
     <div class="flex justify-between items-center mt-3">
       <span class="text-xs text-gray-400">Prev season: {k.prev_goals_per_match ?? '—'}</span>
+      {#if k.goals_ratio != null}
       <span class="text-sm font-bold {k.goals_ratio >= 1 ? 'text-green-600' : 'text-red-500'}">{k.goals_ratio >= 1 ? '▲' : '▼'}</span>
+      {/if}
     </div>
   </div>
 
@@ -447,7 +448,9 @@ end
     <div class="text-3xl font-black text-center text-gray-900 flex-1 flex items-center justify-center">{k.conceded_per_match}</div>
     <div class="flex justify-between items-center mt-3">
       <span class="text-xs text-gray-400">Prev season: {k.prev_conceded_per_match ?? '—'}</span>
+      {#if k.conceded_ratio != null}
       <span class="text-sm font-bold {k.conceded_ratio >= 1 ? 'text-green-600' : 'text-red-500'}">{k.conceded_ratio >= 1 ? '▲' : '▼'}</span>
+      {/if}
     </div>
   </div>
 
@@ -467,7 +470,9 @@ end
     <div class="text-3xl font-black text-center text-gray-900 flex-1 flex items-center justify-center">{k.avg_possession}%</div>
     <div class="flex justify-between items-center mt-3">
       <span class="text-xs text-gray-400">Prev season: {k.prev_avg_possession != null ? k.prev_avg_possession + '%' : '—'}</span>
+      {#if k.possession_ratio != null}
       <span class="text-sm font-bold {k.possession_ratio >= 1 ? 'text-green-600' : 'text-red-500'}">{k.possession_ratio >= 1 ? '▲' : '▼'}</span>
+      {/if}
     </div>
   </div>
 
@@ -476,7 +481,9 @@ end
     <div class="text-3xl font-black text-center text-gray-900 flex-1 flex items-center justify-center">{k.pass_accuracy}%</div>
     <div class="flex justify-between items-center mt-3">
       <span class="text-xs text-gray-400">Prev season: {k.prev_pass_accuracy != null ? k.prev_pass_accuracy + '%' : '—'}</span>
+      {#if k.pass_ratio != null}
       <span class="text-sm font-bold {k.pass_ratio >= 1 ? 'text-green-600' : 'text-red-500'}">{k.pass_ratio >= 1 ? '▲' : '▼'}</span>
+      {/if}
     </div>
   </div>
 
