@@ -32,7 +32,8 @@ Sportmonks API   Highlightly API      Groq LLM      Poisson prediction model
                            + fct_team_transfers)  (dbt)                 │
                             │                                           ▼
                             │                             Evidence.dev dashboards
-                            ▼                             (one app per league, plus the hub)
+                            ▼                             (one app per league, plus the
+                                                          hub and cross-league)
                   Public MotherDuck share                  deployed on Vercel
                   (read-only copy of gold)
 ```
@@ -51,7 +52,7 @@ The nightly GitHub Actions pipeline runs the four bronze producers in parallel (
 | Match predictions | In-house Poisson goals model (`ingestion/datascience/predict_match_outcomes.py`) |
 | Transformations | dbt-duckdb (`dbt/`) |
 | Orchestration | GitHub Actions (nightly + manual triggers) |
-| BI / Dashboard | Evidence.dev (one app per league site, plus the hub) |
+| BI / Dashboard | Evidence.dev (one app per league site, plus the hub and cross-league) |
 | Hosting | Vercel |
 
 ---
@@ -63,7 +64,7 @@ The gold layer follows **Kimball dimensional modelling**. Six fact tables cover 
 - **`fct_team_matches`** — one row per team per match (each fixture produces two rows, one per side); team-level stats, results, tactical data, extra-time and shootout goals, and expected goals where the provider carries them
 - **`fct_player_appearances`** — one row per player per match; individual performance stats and ratings (~65 measures)
 - **`fct_match_events`** — one row per in-match event (goal, card, substitution, VAR decision); event type/sub-type, minute on the match clock, running scoreline after the event, and per-group sequence — powering the Match Analysis timeline, league/team event-timing charts, team game-state (time leading/level/trailing) analysis, and referee VAR intelligence. Reloaded per fixture, since the provider rewrites a match's whole event list when VAR overturns a decision
-- **`fct_match_predictions`** — one row per team per predicted fixture (mirroring `fct_team_matches` grain); pre-kickoff win/draw/loss probabilities, expected goals and expected points from the Poisson model, frozen three hours before kickoff and never revised — powering the Prediction Module page
+- **`fct_match_predictions`** — one row per team per predicted fixture (mirroring `fct_team_matches` grain); pre-kickoff win/draw/loss probabilities, expected goals and expected points from the Poisson model, last refreshed two days before match day, then frozen and never revised — powering the Prediction Module page
 - **`fct_match_discussions`** — one row per match per persona; LLM-generated fan discussion comments (via Groq) powering the Fan Forum on the Match Analysis page
 - **`fct_team_transfers`** — one row per club per transfer; incoming/outgoing moves with fee, type, status, transfer partner, and player, powering the Transfer Intelligence page
 
@@ -478,7 +479,7 @@ The bus matrix shows which dimensions are conformed (shared) across business pro
 
 All dimension surrogate keys are **stable across runs** — new records get new SKs, existing records keep theirs. Sentinel rows (`-1 Unknown`, `-2 Not Applicable`) handle missing lookups, with all VARCHAR attributes filled with descriptive defaults (e.g. `'Unknown Stadium Country'`). Every `dim_*` table therefore has two more rows than it has real entities.
 
-Because gold is the product — every mart reads it, and surrogate keys live in incremental dimensions that must never be rebuilt — gold changes ship with evidence from `scripts/gold_verify.py`: snapshot prod gold, run the change locally, diff row counts, key stability and column values before it reaches a PR.
+Every mart reads gold, and its surrogate keys live in incremental dimensions, so a dimension is never rebuilt on its own: the facts that point at it would keep the old keys. The full load rebuilds dimensions and facts together.
 
 ---
 
@@ -486,7 +487,9 @@ Because gold is the product — every mart reads it, and surrogate keys live in 
 
 Every site is its own Evidence.dev app. They share the warehouse, the component library and the design language, but each league site has its own identity (country-coloured logo, hero and accent palette).
 
-**Hub** — the group front door: a spinning globe highlighting covered countries, the story of the group, live group-wide counters sourced from the dimensions, and a shelf linking every league site.
+**Hub** — the group front door: a spinning globe highlighting covered countries, the story of the group, live group-wide counters sourced from the dimensions, and a shelf linking every site.
+
+**Cross-League Analytics** — the covered leagues side by side, measured the same way, with pages for leagues, clubs, matches and players.
 
 **League sites** — each ships the same core page set, plus a persistent side pane (hideable) and a mobile bottom bar for navigation, an installable PWA manifest, and a shared footer showing data freshness.
 
@@ -542,7 +545,7 @@ Marts are many small, purpose-built SQL sources rather than a few shared ones: e
 │
 ├── dbt/                        # Silver + Gold transformations (dbt-duckdb)
 │   ├── models/
-│   │   ├── silver/             # 39 models: bronze JSON → structured tables,
+│   │   ├── silver/             # 38 models: bronze JSON → structured tables,
 │   │   │                       #   unioned across providers, keyed on (id, _source)
 │   │   └── gold/
 │   │       ├── dims/           # 21 dim_* models (Kimball dims)
@@ -564,6 +567,7 @@ Marts are many small, purpose-built SQL sources rather than a few shared ones: e
 │   │   ├── components/         #   Globe.svelte + generated globe-data.js, side nav
 │   │   ├── scripts/            #   sync_league_logos.py
 │   │   └── sources/hub/        #   League summary, group counters, freshness
+│   ├── crossleague/            # Cross-League Analytics: all leagues side by side
 │   ├── superligaen/            # Danish Superliga site (full page set)
 │   │   ├── pages/              #   One .md file per dashboard page
 │   │   ├── sources/            #   SQL marts queried at build time (parquet cache)
@@ -577,7 +581,6 @@ Marts are many small, purpose-built SQL sources rather than a few shared ones: e
 ├── scripts/
 │   ├── push_to_prod.py         # Push local DuckDB → MotherDuck (schema-selective)
 │   ├── pull_from_prod.py       # Pull MotherDuck → local DuckDB
-│   ├── gold_verify.py          # Snapshot/diff gold to prove a change did what it should
 │   ├── refresh_share.py        # Mirror prod gold → the public share database
 │   └── generate_globe_data.py  # Regenerate the hub globe geometry (run on roster change)
 │
@@ -602,7 +605,7 @@ Marts are many small, purpose-built SQL sources rather than a few shared ones: e
 
 ## Nightly pipeline
 
-`master.yml` runs at 02:37 UTC, after the day is over, and is also dispatchable with a full-load flag.
+`master.yml` runs at 23:00 UTC, after the day is over, and is also dispatchable with a full-load flag.
 
 | Stage | Jobs | Notes |
 |---|---|---|
@@ -662,7 +665,7 @@ dbt run --select gold.* --target dev
 
 # 5. Push to MotherDuck dev for dashboard testing
 cd ..
-python scripts/push_to_prod.py --db superligaen_dev --schema silver gold
+python scripts/push_to_prod.py --confirm --db superligaen_dev --schema silver gold
 
 # 6. Run a dashboard locally (any folder under dashboards/)
 cd dashboards/superligaen
