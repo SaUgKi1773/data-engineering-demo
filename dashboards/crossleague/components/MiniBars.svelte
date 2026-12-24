@@ -1,5 +1,5 @@
 <script>
-  // The vertical sibling of Rank.svelte: five bars, sorted descending, values
+  // The vertical sibling of Rank.svelte: one bar per league, sorted descending, values
   // printed underneath. Built from divs rather than twenty ECharts instances —
   // ECharts will not compress below ~180px cleanly, and divs let each bar carry
   // its own league colour. Between them, Rank and MiniBars cover every ranked
@@ -22,21 +22,21 @@
       <span class="text-[17px] font-semibold leading-none tabular-nums text-gray-900">{format(rows[0].value)}</span>
     </div>
 
-    <div class="mt-1.5 flex items-end gap-1" style="height:{height}px;">
+    <div class="mt-1.5 flex items-end gap-0.5" style="height:{height}px;">
       {#each rows as r, i}
         <span class="flex-1 rounded-t-[2px]"
               style="height:{Math.max((Number(r.value) || 0) / max * 100, 2)}%; background:{r.colour}; opacity:{i === 0 ? 1 : 0.45};"></span>
       {/each}
     </div>
 
-    <div class="mt-0.5 flex gap-1">
+    <div class="mt-0.5 flex gap-0.5">
       {#each rows as r}
-        <span class="flex-1 text-center text-[11px] font-medium leading-tight text-gray-500">{r.code}</span>
+        <span class="min-w-0 flex-1 text-center text-[10px] font-medium leading-tight text-gray-500">{r.code}</span>
       {/each}
     </div>
-    <div class="flex gap-1">
+    <div class="flex gap-0.5">
       {#each rows as r, i}
-        <span class="flex-1 text-center text-[11px] leading-tight tabular-nums {i === 0 ? 'font-semibold text-gray-900' : 'text-gray-400'}">{format(r.value)}</span>
+        <span class="min-w-0 flex-1 text-center text-[10px] leading-tight tracking-tight tabular-nums {i === 0 ? 'font-semibold text-gray-900' : 'text-gray-400'}">{format(r.value)}</span>
       {/each}
     </div>
   {/if}

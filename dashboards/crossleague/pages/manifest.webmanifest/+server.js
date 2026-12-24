@@ -6,7 +6,7 @@ export const prerender = true;
 const webmanifest = {
 	name: 'Krogvad Cross-League Analytics',
 	short_name: 'Cross-League',
-	description: 'Five top-flight leagues compared on one set of measures — leagues, clubs, players and matches.',
+	description: 'Seven top-flight leagues compared on one set of measures — leagues, clubs, players and matches.',
 	start_url: '/',
 	display: 'standalone',
 	orientation: 'portrait',

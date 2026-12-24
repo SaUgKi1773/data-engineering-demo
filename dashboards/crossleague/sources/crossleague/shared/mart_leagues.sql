@@ -12,17 +12,21 @@ SELECT
     l.league_country,
     CASE l.league_country
         WHEN 'Denmark' THEN 'DEN' WHEN 'Scotland' THEN 'SCO' WHEN 'Spain' THEN 'ESP'
-        WHEN 'Turkey'  THEN 'TUR' WHEN 'Mexico'   THEN 'MEX' END          AS code,
+        WHEN 'Turkey'  THEN 'TUR' WHEN 'Mexico'   THEN 'MEX'
+        WHEN 'England' THEN 'ENG' WHEN 'Germany'  THEN 'GER' END          AS code,
     l.league_country_flag,
     l.league_logo,
-    -- Fixed per league, assigned alphabetically, never by rank.
+    -- Fixed per league, never by rank. Same values as navItems.js.
     CASE l.league_name
         WHEN 'La Liga' THEN '#2a78d6' WHEN 'Liga MX' THEN '#eb6834'
         WHEN 'Premiership' THEN '#1baf7a' WHEN 'Superliga' THEN '#eda100'
-        WHEN 'Süper Lig' THEN '#e87ba4' END                          AS colour,
+        WHEN 'Süper Lig' THEN '#e87ba4' WHEN 'Premier League' THEN '#4a3aa7'
+        WHEN 'Bundesliga' THEN '#008300' END                          AS colour,
     CASE l.league_name
         WHEN 'Superliga'   THEN 'https://superligaanalytics.vercel.app'
         WHEN 'Premiership' THEN 'https://scottishpremiershipanalytics.vercel.app'
+        WHEN 'Premier League' THEN 'https://englishpremierleagueanalytics.vercel.app'
+        WHEN 'Bundesliga'  THEN 'https://germanbundesligaanalytics.vercel.app'
         WHEN 'La Liga'     THEN 'https://spanishlaligaanalytics.vercel.app'
         WHEN 'Süper Lig'   THEN 'https://turkishsuperliganalytics.vercel.app'
         WHEN 'Liga MX'     THEN 'https://mexicanligamxanalytics.vercel.app' END AS site_url,

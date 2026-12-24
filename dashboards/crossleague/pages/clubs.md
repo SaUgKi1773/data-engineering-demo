@@ -255,7 +255,7 @@ from ${scatter}
     tooltipColumns={[{id: 'team_name', title: 'Club'}, {id: 'league_name', title: 'League'}, {id: 'goals_for', title: 'Scored'}, {id: 'goals_against', title: 'Conceded'}, {id: 'matches', title: 'Matches'}]}
     xMin={scatter_bounds[0].x_min} xMax={scatter_bounds[0].x_max}
     yMin={scatter_bounds[0].y_min} yMax={scatter_bounds[0].y_max}
-    seriesColors={ {'La Liga':'#2a78d6','Liga MX':'#eb6834','Premiership':'#1baf7a','Superliga':'#eda100','Süper Lig':'#e87ba4'} }
+    seriesColors={colourOf}
     tooltipTitle=team_name
     legend=false chartAreaHeight=300 />
 </Panel>

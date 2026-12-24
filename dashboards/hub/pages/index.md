@@ -15,6 +15,8 @@ select
     when 223746 then 'https://mexicanligamxanalytics.vercel.app/'
     when 173537 then 'https://turkishsuperliganalytics.vercel.app/'
     when 119924 then 'https://spanishlaligaanalytics.vercel.app/'
+    when 8      then 'https://englishpremierleagueanalytics.vercel.app/'
+    when 82     then 'https://germanbundesligaanalytics.vercel.app/'
   end as site_url,
   case league_id
     when 271    then 'Superligaen'
@@ -22,6 +24,8 @@ select
     when 223746 then 'Liga MX'
     when 173537 then 'Süper Lig'
     when 119924 then 'La Liga'
+    when 8      then 'Premier League'
+    when 82     then 'Bundesliga'
   end as banner_title,
   -- The order the platforms launched in. league_id is the provider's id, and
   -- sorting on it would slot each new league wherever its id happens to fall
@@ -32,17 +36,17 @@ select
     when 223746 then 3
     when 173537 then 4
     when 119924 then 5
+    when 8      then 6
+    when 82     then 7
   end as launch_order
-from hub.league_summary
+from hub.leagues
+-- A league joins the shelf once it has a site above.
+where site_url is not null
 order by launch_order
 ```
 
 ```sql group_stats
 select * from hub.group_stats
-```
-
-```sql crossleague
-select * from hub.crossleague_summary
 ```
 
 
@@ -125,64 +129,55 @@ select * from hub.last_updated
   <div class="text-gray-400 text-xs font-semibold uppercase mb-1" style="letter-spacing: 0.14em;">Our platforms</div>
   <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mb-6" style="margin-top:0.25rem;">Purpose-built for each league.</h2>
 
-  <div class="flex flex-col gap-4">
+  <!-- A grid, so a new league adds a tile and not another screen of scrolling.
+       The dashed tile always comes last and closes the row. -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-3 md:mb-4">
 {#each leagues as lg}
     <a href="{lg.site_url}" class="block no-underline group">
-      <!-- mobile: centered stack · desktop: compact horizontal row -->
-      <div class="rounded-2xl px-6 py-8 md:px-10 md:py-8 text-center md:text-left flex flex-col md:flex-row items-center md:justify-between gap-4 md:gap-6 transition-transform duration-200 group-hover:scale-[1.005]" style="background:#f5f5f7;">
-        <!-- left: league identity -->
-        <div class="flex flex-col md:flex-row items-center md:items-center gap-3 md:gap-5">
-          <img src="{lg.league_logo}" alt="{lg.league_name}" class="h-14 md:h-14 w-auto flex-shrink-0" onerror="this.style.display='none'" />
-          <div>
-            <div class="flex items-center justify-center md:justify-start gap-2 mb-1">
-              <img src="{lg.league_country_flag}" alt="{lg.league_country}" class="h-3.5 rounded" onerror="this.style.display='none'" />
-              <span class="text-gray-400 text-[11px] uppercase" style="letter-spacing: 0.14em;">{lg.league_country}</span>
-            </div>
-            <div class="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 leading-none">{lg.banner_title}</div>
-            <div class="text-gray-400 text-[13px] mt-1.5">
-              <span class="inline-block w-1.5 h-1.5 rounded-full align-middle mr-1.5" style="background:{lg.season_is_live ? '#30b14e' : '#a1a1a6'};"></span>{lg.season} · {lg.season_is_live ? 'Live' : 'Ended'}
-            </div>
-          </div>
+      <div class="h-full rounded-2xl px-3 py-6 md:px-5 md:py-7 flex flex-col items-center text-center border border-transparent bg-[#f5f5f7] transition-all duration-200 group-hover:-translate-y-1 group-hover:border-[#c8102e] group-hover:bg-white group-hover:shadow-lg group-focus-visible:border-[#c8102e] group-focus-visible:bg-white">
+        <div class="h-14 flex items-center justify-center mb-4">
+          <img src="{lg.league_logo}" alt="{lg.league_name}" class="max-h-14 w-auto" onerror="this.style.display='none'" />
         </div>
-        <!-- right: stats + explore CTA -->
-        <div class="flex flex-col items-center md:items-end gap-2">
-          <div class="text-gray-500 text-sm"><span class="font-semibold text-gray-900">{lg.total_goals}</span> goals · <span class="font-semibold text-gray-900">{lg.total_matches}</span> matches · <span class="font-semibold text-gray-900">{lg.total_teams}</span> teams</div>
-          <div class="text-[15px] font-medium text-gray-900">Explore {lg.banner_title} <span style="color:#c8102e;">›</span></div>
+        <div class="flex items-center justify-center gap-1.5 mb-1.5">
+          <img src="{lg.league_country_flag}" alt="" class="h-3 rounded-sm" onerror="this.style.display='none'" />
+          <span class="text-gray-400 text-[11px] uppercase" style="letter-spacing: 0.12em;">{lg.league_country}</span>
         </div>
+        <div class="text-lg md:text-2xl font-bold tracking-tight text-gray-900 leading-tight transition-colors duration-200 group-hover:text-[#c8102e]">{lg.banner_title}</div>
       </div>
     </a>
 {/each}
+    <div class="rounded-2xl border border-dashed border-gray-300 px-3 py-6 md:px-5 flex flex-col items-center justify-center text-center">
+      <div class="text-gray-400 text-sm">Next platform in scouting</div>
+    </div>
+  </div>
 
-    <!-- Not a league card: no flag, no season, no club count. The five hues
-         along the top are the ones the site itself uses for the five leagues. -->
+    <!-- Not a league card: no flag and no country. The hues
+         along the top are the ones the site itself uses, in launch order. -->
     <a href="https://crossleagueanalytics.vercel.app/" class="block no-underline group">
-      <div class="overflow-hidden rounded-2xl" style="background:#f5f5f7;">
+      <div class="overflow-hidden rounded-2xl border border-transparent bg-[#f5f5f7] transition-all duration-200 group-hover:-translate-y-1 group-hover:border-[#c8102e] group-hover:bg-white group-hover:shadow-lg group-focus-visible:border-[#c8102e] group-focus-visible:bg-white">
         <div class="flex h-1.5 w-full">
           <span class="flex-1" style="background:#eda100;"></span>
           <span class="flex-1" style="background:#1baf7a;"></span>
           <span class="flex-1" style="background:#eb6834;"></span>
           <span class="flex-1" style="background:#e87ba4;"></span>
           <span class="flex-1" style="background:#2a78d6;"></span>
+          <span class="flex-1" style="background:#4a3aa7;"></span>
+          <span class="flex-1" style="background:#008300;"></span>
         </div>
-        <div class="px-6 py-8 md:px-10 md:py-8 text-center md:text-left flex flex-col md:flex-row items-center md:justify-between gap-4 md:gap-6 transition-transform duration-200 group-hover:scale-[1.005]">
+        <div class="px-6 py-8 md:px-10 md:py-8 text-center md:text-left flex flex-col md:flex-row items-center md:justify-between gap-4 md:gap-6">
           <div class="flex flex-col md:flex-row items-center gap-3 md:gap-5">
             <img src="/logos/crossleague.svg" alt="Cross-League Analytics" class="h-14 w-auto flex-shrink-0" />
             <div>
-              <div class="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 leading-none">Cross-League Analytics</div>
+              <div class="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 leading-none transition-colors duration-200 group-hover:text-[#c8102e]">Cross-League Analytics</div>
             </div>
           </div>
           <div class="flex flex-col items-center md:items-end gap-2">
-            <div class="text-gray-500 text-sm"><span class="font-semibold text-gray-900">{crossleague[0]?.leagues}</span> leagues · <span class="font-semibold text-gray-900">{crossleague[0]?.matches}</span> matches · <span class="font-semibold text-gray-900">{crossleague[0]?.goals}</span> goals</div>
             <div class="text-[15px] font-medium text-gray-900">Explore Cross-League <span style="color:#c8102e;">›</span></div>
           </div>
         </div>
       </div>
     </a>
 
-    <div class="rounded-2xl border border-dashed border-gray-300 px-6 py-5 text-center text-gray-400 text-sm">
-      Next platform in scouting — wherever in the world the next league plays, the foundation is ready.
-    </div>
-  </div>
 </div>
 
 <!-- ══ WHAT WE STAND FOR — gray band ═════════════════════════════════════ -->

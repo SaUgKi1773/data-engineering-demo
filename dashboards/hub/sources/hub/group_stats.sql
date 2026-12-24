@@ -13,6 +13,8 @@ WITH played AS (
             WHEN 223746 THEN d.season_mexico
             WHEN 173537 THEN d.season_turkey
             WHEN 119924 THEN d.season_spain
+            WHEN 8      THEN d.season_england
+            WHEN 82     THEN d.season_germany
         END                    AS season,
         f.match_sk,
         f.goals_scored

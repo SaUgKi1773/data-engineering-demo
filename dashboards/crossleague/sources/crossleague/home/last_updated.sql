@@ -7,7 +7,7 @@
 -- genuinely broken pipeline would never have shown at all, because a stalled
 -- feed does not move the last match date either.
 --
--- The site reads two providers: Sportmonks for Denmark and Scotland,
+-- The site reads two providers: Sportmonks for Denmark, Scotland, England and Germany,
 -- Highlightly for Spain, Turkey and Mexico. It is therefore only as fresh as
 -- the STALER of the two, so this takes the minimum of each pipeline's latest
 -- success. A maximum would let one healthy feed hide the other's failure.
