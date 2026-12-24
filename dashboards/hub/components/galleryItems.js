@@ -105,5 +105,12 @@ export const gallery = [
 		h: 2048,
 		alt: 'A floodlight pylon burning against a heavy dusk sky over a yellow stand of supporters, the scoreboard reading two–nil, and the empty green pitch stretching away in the foreground',
 		caption: 'Two–nil at Right to Dream Park, Farum'
+	},
+	{
+		src: '/gallery/rainy-matchday-farum.jpeg',
+		w: 1200,
+		h: 1600,
+		alt: 'Someone in a dark winter coat standing with arms spread wide in front of wet yellow seats, a floodlit football match behind the safety net under a pale, cloudy sky',
+		caption: 'A wet winter matchday at Right to Dream Park, Farum'
 	}
 ];
