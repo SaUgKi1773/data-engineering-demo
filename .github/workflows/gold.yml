@@ -52,6 +52,7 @@ jobs:
           if [[ "$DB" == "superligaen" ]]; then TARGET=prod
           elif [[ "$DB" == "superligaen_dev" ]]; then TARGET=dev
           else echo "Unknown target_db: $DB" && exit 1; fi
+          dbt seed --target $TARGET
           VARS=""
           if [ -n "${{ github.event.inputs.lookback_days }}" ]; then
             VARS='--vars {"incremental_days_back":${{ github.event.inputs.lookback_days }}}'

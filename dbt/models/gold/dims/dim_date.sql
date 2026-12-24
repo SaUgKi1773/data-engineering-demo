@@ -5,7 +5,7 @@
 --
 -- `season` / `is_current_season` are the Danish columns under their original
 -- names: the Superliga marts and the discussion generator query them, and
--- they predate multi-league support. New (Scottish) marts must use the
+-- they predate multi-league support. Every other league's marts must use the
 -- country-suffixed columns.
 --
 -- Like every other FK-referenced dimension, this one carries the -1 (Unknown)
@@ -51,13 +51,19 @@ SELECT
     mex.season                                            AS season_mexico,
     COALESCE(mex.is_current, false)                       AS is_current_season_mexico,
     tur.season                                            AS season_turkey,
-    COALESCE(tur.is_current, false)                       AS is_current_season_turkey
+    COALESCE(tur.is_current, false)                       AS is_current_season_turkey,
+    LEFT(eng.season, 4) || '/' || RIGHT(eng.season, 2)    AS season_england,
+    COALESCE(eng.is_current, false)                       AS is_current_season_england,
+    LEFT(ger.season, 4) || '/' || RIGHT(ger.season, 2)    AS season_germany,
+    COALESCE(ger.is_current, false)                       AS is_current_season_germany
 FROM generate_series(DATE '2010-01-01', DATE '2030-12-31', INTERVAL '1 day') t(d)
 LEFT JOIN season_ranges dk  ON d::DATE BETWEEN dk.season_start  AND dk.season_end  AND dk.league_id  = 271
 LEFT JOIN season_ranges sco ON d::DATE BETWEEN sco.season_start AND sco.season_end AND sco.league_id = 501
 LEFT JOIN season_ranges esp ON d::DATE BETWEEN esp.season_start AND esp.season_end AND esp.league_id = 119924
 LEFT JOIN season_ranges mex ON d::DATE BETWEEN mex.season_start AND mex.season_end AND mex.league_id = 223746
 LEFT JOIN season_ranges tur ON d::DATE BETWEEN tur.season_start AND tur.season_end AND tur.league_id = 173537
+LEFT JOIN season_ranges eng ON d::DATE BETWEEN eng.season_start AND eng.season_end AND eng.league_id = 8
+LEFT JOIN season_ranges ger ON d::DATE BETWEEN ger.season_start AND ger.season_end AND ger.league_id = 82
 )
 SELECT * FROM calendar
 UNION ALL
@@ -65,13 +71,16 @@ SELECT * FROM (VALUES
     (-1, NULL::DATE, NULL::INTEGER, 'Unknown Quarter', NULL::INTEGER, 'Unknown Month', 'Unknown Year Month',
      NULL::INTEGER, NULL::INTEGER, 'Unknown Day', 'Unknown Day Type',
      'Unknown Season', false, 'Unknown Season', false, 'Unknown Season', false,
-     'Unknown Season', false, 'Unknown Season', false, 'Unknown Season', false),
+     'Unknown Season', false, 'Unknown Season', false, 'Unknown Season', false,
+     'Unknown Season', false, 'Unknown Season', false),
     (-2, NULL::DATE, NULL::INTEGER, 'Not Applicable Quarter', NULL::INTEGER, 'Not Applicable Month', 'Not Applicable Year Month',
      NULL::INTEGER, NULL::INTEGER, 'Not Applicable Day', 'Not Applicable Day Type',
      'Not Applicable Season', false, 'Not Applicable Season', false, 'Not Applicable Season', false,
-     'Not Applicable Season', false, 'Not Applicable Season', false, 'Not Applicable Season', false)
+     'Not Applicable Season', false, 'Not Applicable Season', false, 'Not Applicable Season', false,
+     'Not Applicable Season', false, 'Not Applicable Season', false)
 ) s(date_sk, date, year, quarter, month, month_name, year_month, week_number, day_of_week, day_name,
     is_weekend, season, is_current_season, season_denmark, is_current_season_denmark,
     season_scotland, is_current_season_scotland,
     season_spain, is_current_season_spain, season_mexico, is_current_season_mexico,
-    season_turkey, is_current_season_turkey)
+    season_turkey, is_current_season_turkey, season_england, is_current_season_england,
+    season_germany, is_current_season_germany)

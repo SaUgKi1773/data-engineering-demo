@@ -17,11 +17,11 @@
         points and is surfaced by a test rather than guessed at.
     -#}
     (CASE
-        -- Denmark / Scotland: the phase is carried by the stage and group.
+        -- Sportmonks leagues: the phase is carried by the stage and group.
         WHEN {{ league_id_col }} = 501 AND {{ group_name_col }} = 'Championship Group' THEN 'Championship Round'
         WHEN {{ league_id_col }} = 501 AND {{ group_name_col }} = 'Relegation Group'   THEN 'Relegation Round'
         WHEN {{ league_id_col }} = 501 AND {{ stage_name_col }} = '1st Phase'          THEN 'Regular Season'
-        WHEN {{ league_id_col }} IN (271, 501)                                         THEN {{ stage_name_col }}
+        WHEN {{ league_id_col }} IN (271, 501, 8, 82)                                  THEN {{ stage_name_col }}
 
         -- Highlightly: the phase is carried by the round label alone.
         -- A trailing " - <number>" is a numbered league round in every one of

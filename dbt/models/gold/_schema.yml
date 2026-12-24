@@ -9,7 +9,7 @@ models:
       that look interchangeable but are not.
 
       NULL never means zero. A measure is NULL when the source did not record
-      it - permanently for Denmark and Scotland on the Highlightly-only
+      it - permanently for the Sportmonks leagues on the Highlightly-only
       measures, and before the deep-stat era for the new leagues themselves.
       AVG and SUM ignore NULLs, which is correct; COUNT(*) as a denominator is
       not - use COUNT(<measure>) so eras without the measure do not dilute it.
@@ -98,71 +98,71 @@ models:
       - name: expected_assists
         description: "ADDITIVE. Same coverage caveat as expected_goals."
       - name: shots_on_target
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: shots_off_target
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: shots_blocked
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: shots_inside_box
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: shots_outside_box
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: big_chances_created
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: key_passes
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: passes_total
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: passes_successful
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: passes_failed
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: passes_final_third
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: passes_opposition_half
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: passes_own_half
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: passes_backward
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: long_passes
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: long_passes_successful
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: crosses
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: crosses_successful
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: dribbles
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: dribbles_successful
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: tackles
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: tackles_successful
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: interceptions
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: clearances
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: aerial_duels
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: aerial_duels_successful
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: goalkeeper_saves
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: fouls
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: offsides
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: attacks
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: free_kicks
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: goal_kicks
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
       - name: throw_ins
-        description: "ADDITIVE. Highlightly leagues only - NULL for Denmark and Scotland permanently, and NULL before the deep-stat era."
+        description: "ADDITIVE. Highlightly leagues only - NULL for the Sportmonks leagues permanently, and NULL before the deep-stat era."
 
   - name: fct_match_predictions
     tests:

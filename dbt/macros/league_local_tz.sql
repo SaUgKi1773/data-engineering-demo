@@ -21,6 +21,8 @@
     (CASE
         WHEN {{ league_id_col }} = 271    THEN 'Europe/Copenhagen'    -- Danish Superliga
         WHEN {{ league_id_col }} = 501    THEN 'Europe/London'        -- Scottish Premiership
+        WHEN {{ league_id_col }} = 8      THEN 'Europe/London'        -- Premier League
+        WHEN {{ league_id_col }} = 82     THEN 'Europe/Berlin'        -- Bundesliga
         WHEN {{ league_id_col }} = 119924 THEN 'Europe/Madrid'        -- La Liga
         WHEN {{ league_id_col }} = 173537 THEN 'Europe/Istanbul'      -- Süper Lig (UTC+3, no DST)
         WHEN {{ league_id_col }} = 223746 THEN 'America/Mexico_City'  -- Liga MX

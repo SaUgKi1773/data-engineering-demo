@@ -18,7 +18,8 @@
         The Cancelled clause is the awarded-result case: a walkover recorded as
         Cancelled but carrying a real score put points on the table and belongs
         in the fact. A cancelled fixture that was never played carries no score
-        and stays out.
+        and stays out. Sportmonks has a coded state for the same case, AWARDED
+        (Union Berlin - Bochum, 2024-12-14), and it gets the same treatment.
 
         Unlisted sources fail closed - a new provider produces no finished
         matches at all, which is loud, rather than a fact full of blanks.
@@ -26,6 +27,7 @@
     (CASE
         WHEN {{ source_col }} = 'sportmonks'
             THEN {{ state_developer_name_col }} IN ('FT', 'FT_PEN', 'AET')
+              OR ({{ state_developer_name_col }} = 'AWARDED' AND {{ has_result_col }})
         WHEN {{ source_col }} = 'highlightly'
             THEN {{ state_name_col }} LIKE 'Finished%'
               OR ({{ state_name_col }} = 'Cancelled' AND {{ has_result_col }})

@@ -205,6 +205,16 @@ models:
       - name: year_month
         description: Calendar year and month as 'YYYY-MM', which sorts chronologically.
         tests: [not_null]
+      - name: season_england
+        description: Premier League season as 'YYYY/YY'. NULL between seasons and before 2020/21, our first season.
+      - name: is_current_season_england
+        description: True on dates inside the running Premier League season.
+        tests: [not_null]
+      - name: season_germany
+        description: Bundesliga season as 'YYYY/YY'. NULL between seasons and before 2020/21, our first season.
+      - name: is_current_season_germany
+        description: True on dates inside the running Bundesliga season.
+        tests: [not_null]
 
   - name: dim_time
     columns:
