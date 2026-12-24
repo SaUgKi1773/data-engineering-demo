@@ -588,6 +588,7 @@ Marts are many small, purpose-built SQL sources rather than a few shared ones: e
 │   │   └── components/         #   Shared Svelte components (lineup pitch, timeline,
 │   │                           #     radar, side nav, bottom nav, footer …)
 │   ├── england/                # Premier League site (full page set, transfers to follow)
+│   ├── germany/                # Bundesliga site (full page set, transfers to follow)
 │   ├── scotland/               # Scottish Premiership site (full page set)
 │   ├── ligamx/                 # Liga MX site (core page set)
 │   ├── turkey/                 # Süper Lig site (core page set)
