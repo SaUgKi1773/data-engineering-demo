@@ -820,6 +820,7 @@ order by case period_of_day
 </div>
 {/if}
 
+<!-- Height follows the league table beside it: 20 clubs at 25px a row. -->
 <LineChart
     data={points_progression}
     x=round
@@ -830,7 +831,7 @@ order by case period_of_day
     title="Points Race"
     echartsOptions={{tooltip: {formatter: (function() { const lookup = {}; const grpOf = {}; let hasGroups = false; for (const row of points_progression) { grpOf[row.team_name] = row.round_group; if (row.round_group === 'Championship Group' || row.round_group === 'Relegation Group') hasGroups = true; if (!lookup[row.round]) lookup[row.round] = {}; lookup[row.round][row.team_name] = {gd: row.cumulative_gd, gf: row.cumulative_gf}; } return function(params) { const round = params[0].value[0]; const roundData = lookup[round] || {}; const vis = params.filter(p => !hasGroups || raceGroup === null || grpOf[p.seriesName] === raceGroup); const sorted = vis.sort((a, b) => { if (b.value[1] !== a.value[1]) return b.value[1] - a.value[1]; const pa = roundData[a.seriesName] || {gd: 0, gf: 0}; const pb = roundData[b.seriesName] || {gd: 0, gf: 0}; if (pb.gd !== pa.gd) return pb.gd - pa.gd; return pb.gf - pa.gf; }); let out = '<span style="font-weight:600;">Round ' + round + '</span>'; for (const p of sorted) { out += '<br><span style="font-size:11px;">' + p.marker + ' ' + p.seriesName + '</span><span style="float:right;margin-left:10px;font-size:12px;">' + p.value[1] + '</span>'; } return out; }; })()}, series: (function() { const grpOf = {}; let hasGroups = false; for (const r of points_progression) { grpOf[r.team_name] = r.round_group; if (r.round_group === 'Championship Group' || r.round_group === 'Relegation Group') hasGroups = true; } const order = [...new Set(points_progression.map(r => r.team_name))]; return order.map(name => { const grp = grpOf[name]; const hidden = hasGroups && raceGroup !== null && grp !== raceGroup; const cfg = {lineStyle: {width: !hasGroups ? 2 : (grp === 'Championship Group' ? 3.5 : 1.25)}}; if (hidden) cfg.data = []; return cfg; }); })()}}
     legend=false
-    chartAreaHeight=300
+    chartAreaHeight=500
 />
 
 </div>
@@ -842,7 +843,6 @@ order by case period_of_day
 <div class="block md:hidden">
 <DataTable data={current_standings} rows=20>
     <Column id=team_col_mobile title="Team"  contentType=html />
-    <Column id=round_group     title="Group" />
     <Column id=mp              title="MP"   align=center />
     <Column id=pts             title="Pts"  align=center contentType=colorscale colorPalette={['white','#3b82f6']} />
 </DataTable>
@@ -850,7 +850,6 @@ order by case period_of_day
 <div class="hidden md:block">
 <DataTable data={current_standings} rows=20>
     <Column id=team_col    title="Team"  contentType=html />
-    <Column id=round_group title="Group" />
     <Column id=mp          title="MP"   align=center />
     <Column id=pts         title="Pts"  align=center contentType=colorscale colorPalette={['white','#3b82f6']} />
 </DataTable>
