@@ -10,11 +10,18 @@
 -- and keying on the detail id would strand the superseded stats. Gold reads
 -- these on (fixture_id, player_id), where a stranded row would hand minutes to
 -- a player who never came on.
+--
+-- Pre-filter and project only the lineups array BEFORE unnesting, like
+-- fixture_events: full raw_json carried through the unnest OOMs a history load.
 WITH src AS MATERIALIZED (
-    SELECT *
+    SELECT
+        id,
+        _ingested_at,
+        json_transform(raw_json::VARCHAR, '{"lineups": ["JSON"]}').lineups AS lineups
     FROM {{ source('bronze', 'sportmonks__fixtures') }}
+    WHERE json_array_length(json_extract(raw_json::VARCHAR, '$.lineups')) > 0
     {% if is_incremental() %}
-    WHERE _ingested_at > (SELECT MAX(_ingested_at) FROM {{ this }})
+      AND _ingested_at > (SELECT MAX(_ingested_at) FROM {{ this }})
     {% endif %}
 ),
 
@@ -24,9 +31,8 @@ lineups AS (
         f._ingested_at,
         lu            AS lineup_json
     FROM src AS f,
-    unnest(json_transform(f.raw_json::VARCHAR, '{"lineups": ["JSON"]}').lineups) AS t(lu)
-    WHERE json_array_length(json_extract(f.raw_json::VARCHAR, '$.lineups')) > 0
-      AND json_array_length(json_extract(lu::VARCHAR, '$.details')) > 0
+    unnest(f.lineups) AS t(lu)
+    WHERE json_array_length(json_extract(lu::VARCHAR, '$.details')) > 0
 )
 SELECT
     (d->>'id')::BIGINT             AS id,
