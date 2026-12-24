@@ -53,12 +53,16 @@ MIN_RING_AREA_SQ_DEG = 0.03
 # name in ne_50m_admin_0_map_units -> (label, label anchor lon/lat)
 # The anchor is set by hand rather than taken from the polygon centroid: a
 # centroid puts Denmark's pin in the Kattegat and Scotland's in a firth.
+# side is where the label goes. Europe is crowded, so western countries point left
+# and eastern ones right, which keeps the labels off the countries themselves.
 COVERED = {
-    "Denmark": {"label": "Denmark", "anchor": (9.5, 56.0)},
-    "Scotland": {"label": "Scotland", "anchor": (-4.2, 56.8)},
-    "Mexico": {"label": "Mexico", "anchor": (-102.0, 23.5)},
-    "Turkey": {"label": "Turkey", "anchor": (35.0, 39.0)},
-    "Spain": {"label": "Spain", "anchor": (-3.7, 40.2)},
+    "Denmark": {"label": "Denmark", "anchor": (9.5, 56.0), "side": "right"},
+    "Scotland": {"label": "Scotland", "anchor": (-4.2, 56.8), "side": "left"},
+    "Mexico": {"label": "Mexico", "anchor": (-102.0, 23.5), "side": "left"},
+    "Turkey": {"label": "Turkey", "anchor": (35.0, 39.0), "side": "right"},
+    "Spain": {"label": "Spain", "anchor": (-3.7, 40.2), "side": "left"},
+    "England": {"label": "England", "anchor": (-1.5, 52.6), "side": "left"},
+    "Germany": {"label": "Germany", "anchor": (10.3, 51.1), "side": "right"},
 }
 
 OUT_PATH = Path(__file__).resolve().parents[1] / "dashboards/hub/components/globe-data.js"
@@ -220,6 +224,7 @@ def build_countries(units: dict) -> list[dict]:
             {
                 "name": spec["label"],
                 "anchor": [round(spec["anchor"][0] * 100), round(spec["anchor"][1] * 100)],
+                "side": spec["side"],
                 "rings": rings,
             }
         )

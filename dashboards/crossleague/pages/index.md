@@ -3,7 +3,7 @@ sidebar: never
 hide_toc: true
 title: Cross-League Analytics
 hide_title: true
-description: Five top-flight leagues on three continents, measured the same way.
+description: Seven top-flight leagues, measured the same way.
 ---
 
 <script>
@@ -12,9 +12,9 @@ description: Five top-flight leagues on three continents, measured the same way.
   import BandLink from '../components/BandLink.svelte';
   import Hero from '../components/Hero.svelte';
   import SiteFooter from '../components/SiteFooter.svelte';
+  import { colourOf as SERIES } from '../components/navItems.js';
 
   const f0 = (v) => Math.round(Number(v)).toLocaleString();
-  const SERIES = {'La Liga':'#2a78d6','Liga MX':'#eb6834','Premiership':'#1baf7a','Superliga':'#eda100','Süper Lig':'#e87ba4'};
 </script>
 
 ```sql last_updated
@@ -55,7 +55,7 @@ group by 1, 2, 3
 order by month_start, league_name
 ```
 
-<BandLink href="/leagues" name="Leagues" note="all five side by side, on every measure" />
+<BandLink href="/leagues" name="Leagues" note="all side by side, on every measure" />
 
 <div class="mb-5">
   <Panel title="Goals per match" qualifier="by month" scope="all 20 measures on Leagues" href="/leagues">
@@ -118,7 +118,7 @@ order by goals desc, p.player_name limit 10
 <BandLink href="/players" name="Players" note="who scores, who gets booked" />
 
 <div class="mb-5">
-  <Panel title="Top scorers" qualifier="all five leagues on one ranking" scope="top 20 and bookings on Players" href="/players">
+  <Panel title="Top scorers" qualifier="all leagues on one ranking" scope="top 20 and bookings on Players" href="/players">
     <Rank measure="Goals"
           rows={[...home_scorers].map((r) => ({ label: r.player_name, sublabel: r.code, value: r.goals, colour: r.colour, hint: r.league_name }))}
           format={f0} />

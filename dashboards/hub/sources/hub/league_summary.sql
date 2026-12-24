@@ -12,6 +12,8 @@ WITH matches AS (
             WHEN 223746 THEN d.season_mexico
             WHEN 173537 THEN d.season_turkey
             WHEN 119924 THEN d.season_spain
+            WHEN 8      THEN d.season_england
+            WHEN 82     THEN d.season_germany
         END                                           AS season,
         CASE dl.league_id
             WHEN 271    THEN d.is_current_season_denmark
@@ -19,6 +21,8 @@ WITH matches AS (
             WHEN 223746 THEN d.is_current_season_mexico
             WHEN 173537 THEN d.is_current_season_turkey
             WHEN 119924 THEN d.is_current_season_spain
+            WHEN 8      THEN d.is_current_season_england
+            WHEN 82     THEN d.is_current_season_germany
         END                                           AS season_is_live,
         d.date,
         m.match_id,
@@ -31,7 +35,7 @@ WITH matches AS (
         CASE
             WHEN MAX(CASE WHEN m.match_round_type = 'Championship Round' THEN 1 ELSE 0 END)
                  OVER (PARTITION BY dl.league_id, f.team_sk,
-                       CASE dl.league_id WHEN 271 THEN d.season_denmark WHEN 501 THEN d.season_scotland WHEN 223746 THEN d.season_mexico WHEN 173537 THEN d.season_turkey WHEN 119924 THEN d.season_spain END) = 1
+                       CASE dl.league_id WHEN 271 THEN d.season_denmark WHEN 501 THEN d.season_scotland WHEN 223746 THEN d.season_mexico WHEN 173537 THEN d.season_turkey WHEN 119924 THEN d.season_spain WHEN 8 THEN d.season_england WHEN 82 THEN d.season_germany END) = 1
             THEN 1 ELSE 2
         END                                           AS group_rank,
         f.points_earned IS NOT NULL                   AS counts_towards_table

@@ -18,6 +18,8 @@ SITES = {
     "ligamx": "ligamx",
     "turkey": "turkey",
     "spain": "spain",
+    "england": "england",
+    "germany": "germany",
 }
 
 hub = pathlib.Path(__file__).resolve().parent.parent

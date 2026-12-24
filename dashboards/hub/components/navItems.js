@@ -45,12 +45,24 @@ export const leagues = [
     country: 'Spain',
     logo: '/logos/spain.svg'
   },
-  // Not a league platform — it compares all five against each other, so it
+  {
+    href: 'https://englishpremierleagueanalytics.vercel.app/',
+    label: 'Premier League',
+    country: 'England',
+    logo: '/logos/england.svg'
+  },
+  {
+    href: 'https://germanbundesligaanalytics.vercel.app/',
+    label: 'Bundesliga',
+    country: 'Germany',
+    logo: '/logos/germany.svg'
+  },
+  // Not a league platform — it compares them all against each other, so it
   // sits last, after the per-league sites it is built from.
   {
     href: 'https://crossleagueanalytics.vercel.app/',
     label: 'Cross-League Analytics',
-    country: 'All five leagues',
+    country: 'All leagues',
     logo: '/logos/crossleague.svg'
   }
 ];

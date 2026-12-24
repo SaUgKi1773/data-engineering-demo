@@ -11,7 +11,7 @@ hide_title: true
   import Kpi from '../../components/Kpi.svelte';
   import HeatGrid from '../../components/HeatGrid.svelte';
   import SiteFooter from '../../components/SiteFooter.svelte';
-  import { leagues as KEY } from '../../components/navItems.js';
+  import { leagues as KEY, colourOfCode } from '../../components/navItems.js';
 
   const colourOf = Object.fromEntries(KEY.map((l) => [l.league_name, l.colour]));
   const codeOf   = Object.fromEntries(KEY.map((l) => [l.league_name, l.code]));
@@ -139,7 +139,7 @@ order by goals, l.code
   <div class="xl:col-span-3">
     <Panel title="Winning margin" qualifier="% of each league's matches">
       <BarChart data={margin} x=margin y=share series=code type=grouped
-        yAxisTitle="" xAxisTitle="" seriesColors={ {'ESP':'#2a78d6','MEX':'#eb6834','SCO':'#1baf7a','DEN':'#eda100','TUR':'#e87ba4'} }
+        yAxisTitle="" xAxisTitle="" seriesColors={colourOfCode}
         sort=false legend=false chartAreaHeight=200 />
     </Panel>
   </div>
@@ -147,7 +147,7 @@ order by goals, l.code
   <div class="xl:col-span-4">
     <Panel title="Goals in a match" qualifier="% of each league's matches">
       <BarChart data={goals_in_match} x=goals y=share series=code type=grouped
-        yAxisTitle="" xAxisTitle="" seriesColors={ {'ESP':'#2a78d6','MEX':'#eb6834','SCO':'#1baf7a','DEN':'#eda100','TUR':'#e87ba4'} }
+        yAxisTitle="" xAxisTitle="" seriesColors={colourOfCode}
         sort=false legend=false chartAreaHeight=200 />
     </Panel>
   </div>
@@ -247,7 +247,9 @@ select
     max(case when league_name = 'Premiership' then share end) as "SCO",
     max(case when league_name = 'Liga MX'     then share end) as "MEX",
     max(case when league_name = 'Süper Lig'   then share end) as "TUR",
-    max(case when league_name = 'La Liga'     then share end) as "ESP"
+    max(case when league_name = 'La Liga'     then share end) as "ESP",
+    max(case when league_name = 'Premier League' then share end) as "ENG",
+    max(case when league_name = 'Bundesliga'     then share end) as "GER"
 from ${clock} group by 1, 2 order by minute_bucket_sort
 ```
 
@@ -274,6 +276,8 @@ from ${clock} group by 1, 2 order by minute_bucket_sort
         <Column id="MEX" title="MEX" fmt='0.0' contentType=colorscale colorScale={['#eef2f7', '#1f3f6b']} />
         <Column id="TUR" title="TUR" fmt='0.0' contentType=colorscale colorScale={['#eef2f7', '#1f3f6b']} />
         <Column id="ESP" title="ESP" fmt='0.0' contentType=colorscale colorScale={['#eef2f7', '#1f3f6b']} />
+        <Column id="ENG" title="ENG" fmt='0.0' contentType=colorscale colorScale={['#eef2f7', '#1f3f6b']} />
+        <Column id="GER" title="GER" fmt='0.0' contentType=colorscale colorScale={['#eef2f7', '#1f3f6b']} />
       </DataTable>
     </Panel>
   </div>

@@ -1,5 +1,5 @@
 <script>
-  // 76px headline tile. The 4px split bar is the density trick: five
+  // 76px headline tile. The 4px split bar is the density trick:
   // league-coloured segments whose widths are each league's share of this
   // measure, so "Goals 33,104" also answers "and whose goals are they".
   export let label = '';

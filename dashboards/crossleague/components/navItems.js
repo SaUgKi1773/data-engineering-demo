@@ -1,10 +1,10 @@
 // Navigation and identity config.
 //
-// The five leagues are duplicated here and in mart_leagues.sql: the layout
+// The leagues are duplicated here and in mart_leagues.sql: the layout
 // cannot run a query, and the shell must render before any page data arrives.
 // Keep the two in step — colour and site_url are the fields that matter.
 //
-// Nav chrome is deliberately neutral grey. The five hues identify leagues and
+// Nav chrome is deliberately neutral grey. The league hues identify leagues and
 // nothing else; spending one of them on an active-link state would teach the
 // reader that colour means UI, which is exactly what the charts rely on it not
 // meaning.
@@ -45,7 +45,8 @@ export const bottomItems = [
 // Launch order, matching the platform shelf on the Hub home page.
 //
 // Order and colour are separate decisions and only one of them is free. The
-// hues were handed out alphabetically by league name once and are frozen to
+// first five hues were handed out alphabetically by league name; later leagues
+// take the next free hue. Either way a hue is frozen to
 // the league from then on, so no filter, sort or reorder can ever repaint one;
 // this array only decides where each league APPEARS. It was alphabetical too,
 // which sorted on the league name while the screen showed the country code —
@@ -55,12 +56,16 @@ export const leagues = [
   { code: 'SCO', league_name: 'Premiership', colour: '#1baf7a', site_url: 'https://scottishpremiershipanalytics.vercel.app' },
   { code: 'MEX', league_name: 'Liga MX',     colour: '#eb6834', site_url: 'https://mexicanligamxanalytics.vercel.app' },
   { code: 'TUR', league_name: 'Süper Lig',   colour: '#e87ba4', site_url: 'https://turkishsuperliganalytics.vercel.app' },
-  { code: 'ESP', league_name: 'La Liga',     colour: '#2a78d6', site_url: 'https://spanishlaligaanalytics.vercel.app' }
+  { code: 'ESP', league_name: 'La Liga',     colour: '#2a78d6', site_url: 'https://spanishlaligaanalytics.vercel.app' },
+  { code: 'ENG', league_name: 'Premier League', colour: '#4a3aa7', site_url: 'https://englishpremierleagueanalytics.vercel.app' },
+  { code: 'GER', league_name: 'Bundesliga',     colour: '#008300', site_url: 'https://germanbundesligaanalytics.vercel.app' }
 ];
 
 // Name -> code and name -> colour, for pages that get league_name from SQL.
 export const codeOf   = Object.fromEntries(leagues.map((l) => [l.league_name, l.code]));
 export const colourOf = Object.fromEntries(leagues.map((l) => [l.league_name, l.colour]));
+// Code -> colour, for charts whose series is the code.
+export const colourOfCode = Object.fromEntries(leagues.map((l) => [l.code, l.colour]));
 
 export const externalLinks = [
   {

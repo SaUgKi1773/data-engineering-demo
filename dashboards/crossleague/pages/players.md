@@ -123,8 +123,8 @@ where goals > 0 and match_date between '${inputs.period.start}' and '${inputs.pe
 
 ```sql players_ranked
 -- Share of their own league's goals is the only fair cross-league player rate
--- available: goals per match would need appearances, and those exist for two
--- leagues of the five. Numerator and denominator come from the same window, so
+-- available: goals per match would need appearances, and those exist only
+-- for the Sportmonks leagues. Numerator and denominator come from the same window, so
 -- a player is measured against exactly the football he played in.
 select
     p.*,
@@ -152,7 +152,7 @@ select * from (
 
 <div class="mb-5 grid grid-cols-1 gap-2.5 xl:grid-cols-12">
   <div class="xl:col-span-8">
-    <Panel title="Top 20 scorers" qualifier="all five leagues on one ranking" scope={inputs.rank_by.label}>
+    <Panel title="Top 20 scorers" qualifier="all leagues on one ranking" scope={inputs.rank_by.label}>
       {#if inputs.rank_by.value === 'share'}
         <Rank dense={true} measure="Share of league goals"
               rows={asRank([...top_scorers], 'league_goal_share')}

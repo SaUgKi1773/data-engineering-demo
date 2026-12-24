@@ -71,6 +71,10 @@ hide_title: true
       .sort((a, b) => b.value - a.value);
 </script>
 
+```sql last_updated
+select last_updated from crossleague.last_updated
+```
+
 ```sql day_range
 select distinct match_date from crossleague.mart_club_day order by match_date
 ```
@@ -113,14 +117,14 @@ group by 1
 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-gray-200 bg-white px-2 py-1.5 mb-5 rounded-xl">
   <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Date range</span>
   <DateRange name=period data={day_range} dates=match_date defaultValue="Year to Today" />
-  <span class="ml-auto text-[11px] text-gray-400">All five leagues, always. Per match, both teams combined.</span>
+  <span class="ml-auto text-[11px] text-gray-400">All leagues, always. Per match, both teams combined.</span>
 </div>
 
 {#await Promise.resolve() then _}
   {@const D = build([...club_totals], [...match_totals])}
 
   <!-- ══ A · LEAGUE HEADERS ══════════════════════════════════════════════ -->
-  <div class="grid grid-cols-2 gap-2.5 md:grid-cols-5 mb-5">
+  <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-7 mb-5">
     {#each KEY as l}
       {@const d = D[l.league_name]}
       {@const gpm = d ? d.goals / d.matches : null}
@@ -156,8 +160,8 @@ group by 1
   </div>
 
   <!-- ══ C · SMALL MULTIPLES ═════════════════════════════════════════════ -->
-  <Panel title="Every measure" qualifier="five leagues, sorted highest first" scope="{MEASURES.length} measures">
-    <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+  <Panel title="Every measure" qualifier="all leagues, sorted highest first" scope="{MEASURES.length} measures">
+    <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {#each MEASURES as m}
         <MiniBars title={m.measure} rows={tileRows(D, m)} format={m.format} />
       {/each}
@@ -181,7 +185,7 @@ order by yr, league_name
 
     <Panel title="Goals per match by calendar year" qualifier="a league appears from its first covered year">
       <LineChart data={trend} x=yr y=value series=league_name yAxisTitle=""
-        seriesColors={ {'La Liga':'#2a78d6','Liga MX':'#eb6834','Premiership':'#1baf7a','Superliga':'#eda100','Süper Lig':'#e87ba4'} }
+        seriesColors={colourOf}
         markers=true sort=false legend=false chartAreaHeight=200
         echartsOptions={{tooltip: {formatter: function(p) {
           const r = p.filter(x => x.value && x.value[1] != null && !isNaN(x.value[1])).sort((a,b) => b.value[1]-a.value[1]);
@@ -228,4 +232,4 @@ order by home_share desc
   </div>
 </div>
 
-<SiteFooter />
+<SiteFooter lastUpdated={last_updated[0]?.last_updated} />

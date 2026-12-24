@@ -15,6 +15,8 @@ select
     when 223746 then 'https://mexicanligamxanalytics.vercel.app/'
     when 173537 then 'https://turkishsuperliganalytics.vercel.app/'
     when 119924 then 'https://spanishlaligaanalytics.vercel.app/'
+    when 8      then 'https://englishpremierleagueanalytics.vercel.app/'
+    when 82     then 'https://germanbundesligaanalytics.vercel.app/'
   end as site_url,
   case league_id
     when 271    then 'Superligaen'
@@ -22,6 +24,8 @@ select
     when 223746 then 'Liga MX'
     when 173537 then 'Süper Lig'
     when 119924 then 'La Liga'
+    when 8      then 'Premier League'
+    when 82     then 'Bundesliga'
   end as banner_title,
   -- The order the platforms launched in. league_id is the provider's id, and
   -- sorting on it would slot each new league wherever its id happens to fall
@@ -32,6 +36,8 @@ select
     when 223746 then 3
     when 173537 then 4
     when 119924 then 5
+    when 8      then 6
+    when 82     then 7
   end as launch_order
 from hub.league_summary
 order by launch_order
@@ -153,8 +159,8 @@ select * from hub.last_updated
     </a>
 {/each}
 
-    <!-- Not a league card: no flag, no season, no club count. The five hues
-         along the top are the ones the site itself uses for the five leagues. -->
+    <!-- Not a league card: no flag, no season, no club count. The hues
+         along the top are the ones the site itself uses, in launch order. -->
     <a href="https://crossleagueanalytics.vercel.app/" class="block no-underline group">
       <div class="overflow-hidden rounded-2xl" style="background:#f5f5f7;">
         <div class="flex h-1.5 w-full">
@@ -163,6 +169,8 @@ select * from hub.last_updated
           <span class="flex-1" style="background:#eb6834;"></span>
           <span class="flex-1" style="background:#e87ba4;"></span>
           <span class="flex-1" style="background:#2a78d6;"></span>
+          <span class="flex-1" style="background:#4a3aa7;"></span>
+          <span class="flex-1" style="background:#008300;"></span>
         </div>
         <div class="px-6 py-8 md:px-10 md:py-8 text-center md:text-left flex flex-col md:flex-row items-center md:justify-between gap-4 md:gap-6 transition-transform duration-200 group-hover:scale-[1.005]">
           <div class="flex flex-col md:flex-row items-center gap-3 md:gap-5">

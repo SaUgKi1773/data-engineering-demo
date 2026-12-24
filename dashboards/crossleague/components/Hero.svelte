@@ -1,15 +1,15 @@
 <script>
   // The house hero: rounded-3xl banner, pitch-line overlay, centre-circle hint.
   //
-  // The league sites fill it with one flag's colours. This site has five
-  // countries and no flag of its own, so the gradient is built from the five
+  // The league sites fill it with one flag's colours. This site has several
+  // countries and no flag of its own, so the gradient is built from the
   // league hues in launch order — the same order and the same colours the
   // charts use, which makes the banner double as the key the header used to
   // carry.
   import { leagues } from './navItems.js';
 
   // Leagues first: it is the one number that says what this site is, and the
-  // only one the five per-league sites cannot show. The refresh date is not
+  // only one the per-league sites cannot show. The refresh date is not
   // repeated here; the footer already carries it.
   export let leagueCount = null;
   export let matches = null;
@@ -21,7 +21,7 @@
 
 <div class="relative mb-10 overflow-hidden rounded-3xl shadow-lg"
      style="background: linear-gradient(115deg, {stops});">
-  <!-- A dark wash under the hues so white type holds its contrast on all five. -->
+  <!-- A dark wash under the hues so white type holds its contrast on all of them. -->
   <div class="absolute inset-0" style="background: linear-gradient(115deg, rgba(20,22,28,0.86) 0%, rgba(20,22,28,0.72) 55%, rgba(20,22,28,0.86) 100%);"></div>
 
   <!-- pitch lines -->
@@ -45,7 +45,7 @@
         <span class="font-semibold text-white">{fmt(matches)}</span> matches ·
         <span class="font-semibold text-white">{fmt(goals)}</span> goals
       </div>
-      <!-- The five, in the fixed order the hues were assigned. Doubles as the key. -->
+      <!-- The leagues, in launch order. Doubles as the key. -->
       <div class="flex flex-wrap items-center justify-center gap-2">
         {#each leagues as l}
           <a href={l.site_url}

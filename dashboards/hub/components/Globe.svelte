@@ -71,6 +71,7 @@
 
     countryGeom = rawCountries.map((c) => ({
       name: c.name,
+      side: c.side,
       anchor: unit(c.anchor[0] / RING_SCALE, c.anchor[1] / RING_SCALE),
       rings: c.rings.map((ring) => {
         const m = ring.length / 2;
@@ -254,17 +255,29 @@
 
           nextMarkers.push({
             name: country.name,
-            // Percentages so the labels track the canvas at any width.
-            left: (px / size) * 100,
-            top: (py / size) * 100,
+            side: country.side,
             px,
             py,
-            dy: 0,
             opacity
           });
         }
       }
-      markers = declutter(nextMarkers);
+      markers = placeLabels(nextMarkers, size);
+
+      // Leader lines from each label to its pin, stopping short of the ring.
+      for (const m of markers) {
+        const dx = m.edgeX - m.px;
+        const dy = m.labelY - m.py;
+        const length = Math.hypot(dx, dy);
+        const start = radius * 0.03;
+        if (length <= start) continue;
+        ctx.beginPath();
+        ctx.moveTo(m.px + (dx / length) * start, m.py + (dy / length) * start);
+        ctx.lineTo(m.edgeX, m.labelY);
+        ctx.strokeStyle = `rgba(29, 29, 31, ${(0.45 * m.opacity).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
 
       // ── Limb ─────────────────────────────────────────────────────────────
       ctx.beginPath();
@@ -381,34 +394,48 @@
     };
   });
 
-  // Denmark and Scotland sit ten degrees apart, so their labels land on top of
-  // each other whenever both are on the near face. Stack them instead: work
-  // down the screen and lift each label clear of the ones already placed.
+  // Five covered countries sit within twenty degrees of each other, so a label
+  // above each pin would cover its neighbours. Labels go beside the cluster
+  // instead, on the side globe-data.js gives, and a leader line ties each one to
+  // its pin.
   const LABEL_HEIGHT = 21;
   const LABEL_GAP = 4;
+  const LABEL_OFFSET = 26;
 
-  function labelHalfWidth(name) {
+  function labelWidth(name) {
     // Cheap proxy for the rendered pill: ~5.9px per character at 11px semibold,
-    // plus the horizontal padding. Only used to decide whether two labels
-    // overlap, so an approximation is enough.
-    return (name.length * 5.9 + 18) / 2;
+    // plus the horizontal padding. An approximation is enough for layout.
+    return name.length * 5.9 + 18;
   }
 
-  function declutter(list) {
-    const sorted = [...list].sort((a, b) => a.py - b.py);
+  function placeLabels(list, size) {
     const placed = [];
-    for (const marker of sorted) {
-      const halfWidth = labelHalfWidth(marker.name);
+    // Bottom to top: the lowest label keeps its height and the ones above it
+    // are lifted just clear of it.
+    for (const marker of [...list].sort((a, b) => b.py - a.py)) {
+      const width = labelWidth(marker.name);
+      const wanted = marker.side === 'left' ? marker.px - LABEL_OFFSET - width : marker.px + LABEL_OFFSET;
+      // Kept inside the globe's own box, so a label never widens the page.
+      const x = Math.max(0, Math.min(size - width, wanted));
+      let y = marker.py;
       for (const other of placed) {
-        const overlapsX = Math.abs(marker.px - other.px) < halfWidth + labelHalfWidth(other.name);
-        const dy = marker.py + marker.dy - (other.py + other.dy);
-        if (overlapsX && Math.abs(dy) < LABEL_HEIGHT + LABEL_GAP) {
-          marker.dy = other.py + other.dy - marker.py - (LABEL_HEIGHT + LABEL_GAP);
+        const overlapsX = x < other.labelX + other.width + LABEL_GAP && other.labelX < x + width + LABEL_GAP;
+        if (overlapsX && Math.abs(y - other.labelY) < LABEL_HEIGHT + LABEL_GAP) {
+          y = other.labelY - (LABEL_HEIGHT + LABEL_GAP);
         }
       }
-      placed.push(marker);
+      placed.push({
+        ...marker,
+        width,
+        labelX: x,
+        labelY: y,
+        edgeX: marker.side === 'left' ? x + width : x,
+        // Percentages so the labels track the canvas at any width.
+        left: ((x + width / 2) / size) * 100,
+        top: (y / size) * 100
+      });
     }
-    return sorted;
+    return placed;
   }
 
   function hexToRgba(hex, alpha) {
@@ -432,7 +459,7 @@
   {#each markers as marker (marker.name)}
     <span
       class="label"
-      style="left: {marker.left}%; top: {marker.top}%; opacity: {marker.opacity}; transform: translate(-50%, calc(-100% - 0.85rem + {marker.dy}px));"
+      style="left: {marker.left}%; top: {marker.top}%; opacity: {marker.opacity}; width: {marker.width}px;"
       aria-hidden="true"
     >{marker.name}</span>
   {/each}
@@ -468,11 +495,13 @@
 
   .label {
     position: absolute;
-    /* Sits just above its pin, centred on it. */
-    transform: translate(-50%, calc(-100% - 0.85rem));
+    /* placeLabels() positions the centre and sets the width. */
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+    text-align: center;
     white-space: nowrap;
     pointer-events: none;
-    padding: 0.2rem 0.55rem;
+    padding: 0.2rem 0;
     border-radius: 9999px;
     background: rgba(255, 255, 255, 0.92);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);

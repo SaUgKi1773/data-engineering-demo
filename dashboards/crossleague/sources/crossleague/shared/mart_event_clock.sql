@@ -1,6 +1,6 @@
 -- Every timed event placed on the match clock, by league and day.
 -- Generalises the goal-only clock to cards and substitutions, which the event
--- stream carries for all five leagues. Fifteen-minute slices; extra time is
+-- stream carries for every league. Fifteen-minute slices; extra time is
 -- excluded because only knock-out football ever plays it.
 SELECT
     l.league_name,
