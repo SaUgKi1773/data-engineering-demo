@@ -158,6 +158,7 @@ erDiagram
         int year
         int month
         varchar month_name
+        varchar year_month
         int quarter
         int week_number
         int day_of_week

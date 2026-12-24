@@ -202,6 +202,9 @@ models:
               config: {where: "date_sk > 0"}
           - unique:
               config: {where: "date_sk > 0"}
+      - name: year_month
+        description: Calendar year and month as 'YYYY-MM', which sorts chronologically.
+        tests: [not_null]
 
   - name: dim_time
     columns:

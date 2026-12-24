@@ -241,7 +241,6 @@ Unlike the team radar which uses per-match averages, player scores are calculate
 ## Transfers
 
 <div class="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
-  <div class="p-3"><div class="font-semibold text-sm">Transfer Window</div><div class="text-sm text-gray-500 mt-0.5">The registration period a transfer falls in, derived from its month: <strong>Summer Window</strong> (Jun–Sep), <strong>Winter Window</strong> (Dec–Feb), and <strong>Outside Window</strong> for any other month (free agents, loan returns, and contract terminations that can occur year-round).</div></div>
   <div class="p-3"><div class="font-semibold text-sm">Deals</div><div class="text-sm text-gray-500 mt-0.5">Count of distinct transfers matching the current filters, regardless of whether a fee was disclosed</div></div>
   <div class="p-3"><div class="font-semibold text-sm">Fee Disclosed Deals</div><div class="text-sm text-gray-500 mt-0.5">Transfers with a reported fee greater than zero. Many moves (free transfers, loans, undisclosed deals) carry no published fee.</div><div class="text-xs text-gray-400 mt-0.5">Count of deals where fee > 0</div></div>
   <div class="p-3"><div class="font-semibold text-sm">Total Deal Amount</div><div class="text-sm text-gray-500 mt-0.5">Sum of all disclosed transfer fees, in millions of euros (€m)</div><div class="text-xs text-gray-400 mt-0.5">Σ disclosed fees ÷ 1,000,000</div></div>
