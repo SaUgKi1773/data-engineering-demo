@@ -39,16 +39,14 @@ select
     when 8      then 6
     when 82     then 7
   end as launch_order
-from hub.league_summary
+from hub.leagues
+-- A league joins the shelf once it has a site above.
+where site_url is not null
 order by launch_order
 ```
 
 ```sql group_stats
 select * from hub.group_stats
-```
-
-```sql crossleague
-select * from hub.crossleague_summary
 ```
 
 
@@ -145,20 +143,15 @@ select * from hub.last_updated
           <span class="text-gray-400 text-[11px] uppercase" style="letter-spacing: 0.12em;">{lg.league_country}</span>
         </div>
         <div class="text-lg md:text-2xl font-bold tracking-tight text-gray-900 leading-tight">{lg.banner_title}</div>
-        <div class="text-gray-400 text-xs mt-1.5">
-          <span class="inline-block w-1.5 h-1.5 rounded-full align-middle mr-1" style="background:{lg.season_is_live ? '#30b14e' : '#a1a1a6'};"></span>{lg.season} · {lg.season_is_live ? 'Live' : 'Ended'}
-        </div>
-        <div class="text-gray-500 text-[11px] md:text-xs whitespace-nowrap mt-auto pt-4"><span class="font-semibold text-gray-900">{lg.total_matches}</span> matches · <span class="font-semibold text-gray-900">{lg.total_goals}</span> goals</div>
       </div>
     </a>
 {/each}
     <div class="rounded-2xl border border-dashed border-gray-300 px-3 py-6 md:px-5 flex flex-col items-center justify-center text-center">
-      <div class="text-gray-500 text-sm font-semibold">Next platform in scouting</div>
-      <div class="text-gray-400 text-xs mt-1.5 leading-relaxed">Wherever the next league plays, the foundation is ready.</div>
+      <div class="text-gray-400 text-sm">Next platform in scouting</div>
     </div>
   </div>
 
-    <!-- Not a league card: no flag, no season, no club count. The hues
+    <!-- Not a league card: no flag and no country. The hues
          along the top are the ones the site itself uses, in launch order. -->
     <a href="https://crossleagueanalytics.vercel.app/" class="block no-underline group">
       <div class="overflow-hidden rounded-2xl" style="background:#f5f5f7;">
@@ -179,7 +172,6 @@ select * from hub.last_updated
             </div>
           </div>
           <div class="flex flex-col items-center md:items-end gap-2">
-            <div class="text-gray-500 text-sm"><span class="font-semibold text-gray-900">{crossleague[0]?.leagues}</span> leagues · <span class="font-semibold text-gray-900">{crossleague[0]?.matches}</span> matches · <span class="font-semibold text-gray-900">{crossleague[0]?.goals}</span> goals</div>
             <div class="text-[15px] font-medium text-gray-900">Explore Cross-League <span style="color:#c8102e;">›</span></div>
           </div>
         </div>
