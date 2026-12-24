@@ -479,7 +479,7 @@ The bus matrix shows which dimensions are conformed (shared) across business pro
 
 All dimension surrogate keys are **stable across runs** — new records get new SKs, existing records keep theirs. Sentinel rows (`-1 Unknown`, `-2 Not Applicable`) handle missing lookups, with all VARCHAR attributes filled with descriptive defaults (e.g. `'Unknown Stadium Country'`). Every `dim_*` table therefore has two more rows than it has real entities.
 
-Every mart reads gold, and its surrogate keys live in incremental dimensions, so those dimensions must never be rebuilt: a full refresh would hand out new keys and break the facts that point at them.
+Every mart reads gold, and its surrogate keys live in incremental dimensions, so a dimension is never rebuilt on its own: the facts that point at it would keep the old keys. The full load rebuilds dimensions and facts together.
 
 ---
 
