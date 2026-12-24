@@ -134,7 +134,7 @@ select * from hub.last_updated
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-3 md:mb-4">
 {#each leagues as lg}
     <a href="{lg.site_url}" class="block no-underline group">
-      <div class="h-full rounded-2xl px-3 py-6 md:px-5 md:py-7 flex flex-col items-center text-center transition-transform duration-200 group-hover:scale-[1.02]" style="background:#f5f5f7;">
+      <div class="h-full rounded-2xl px-3 py-6 md:px-5 md:py-7 flex flex-col items-center text-center border border-transparent bg-[#f5f5f7] transition-all duration-200 group-hover:-translate-y-1 group-hover:border-[#c8102e] group-hover:bg-white group-hover:shadow-lg group-focus-visible:border-[#c8102e] group-focus-visible:bg-white">
         <div class="h-14 flex items-center justify-center mb-4">
           <img src="{lg.league_logo}" alt="{lg.league_name}" class="max-h-14 w-auto" onerror="this.style.display='none'" />
         </div>
@@ -142,7 +142,7 @@ select * from hub.last_updated
           <img src="{lg.league_country_flag}" alt="" class="h-3 rounded-sm" onerror="this.style.display='none'" />
           <span class="text-gray-400 text-[11px] uppercase" style="letter-spacing: 0.12em;">{lg.league_country}</span>
         </div>
-        <div class="text-lg md:text-2xl font-bold tracking-tight text-gray-900 leading-tight">{lg.banner_title}</div>
+        <div class="text-lg md:text-2xl font-bold tracking-tight text-gray-900 leading-tight transition-colors duration-200 group-hover:text-[#c8102e]">{lg.banner_title}</div>
       </div>
     </a>
 {/each}
@@ -154,7 +154,7 @@ select * from hub.last_updated
     <!-- Not a league card: no flag and no country. The hues
          along the top are the ones the site itself uses, in launch order. -->
     <a href="https://crossleagueanalytics.vercel.app/" class="block no-underline group">
-      <div class="overflow-hidden rounded-2xl" style="background:#f5f5f7;">
+      <div class="overflow-hidden rounded-2xl border border-transparent bg-[#f5f5f7] transition-all duration-200 group-hover:-translate-y-1 group-hover:border-[#c8102e] group-hover:bg-white group-hover:shadow-lg group-focus-visible:border-[#c8102e] group-focus-visible:bg-white">
         <div class="flex h-1.5 w-full">
           <span class="flex-1" style="background:#eda100;"></span>
           <span class="flex-1" style="background:#1baf7a;"></span>
@@ -164,11 +164,11 @@ select * from hub.last_updated
           <span class="flex-1" style="background:#4a3aa7;"></span>
           <span class="flex-1" style="background:#008300;"></span>
         </div>
-        <div class="px-6 py-8 md:px-10 md:py-8 text-center md:text-left flex flex-col md:flex-row items-center md:justify-between gap-4 md:gap-6 transition-transform duration-200 group-hover:scale-[1.005]">
+        <div class="px-6 py-8 md:px-10 md:py-8 text-center md:text-left flex flex-col md:flex-row items-center md:justify-between gap-4 md:gap-6">
           <div class="flex flex-col md:flex-row items-center gap-3 md:gap-5">
             <img src="/logos/crossleague.svg" alt="Cross-League Analytics" class="h-14 w-auto flex-shrink-0" />
             <div>
-              <div class="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 leading-none">Cross-League Analytics</div>
+              <div class="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 leading-none transition-colors duration-200 group-hover:text-[#c8102e]">Cross-League Analytics</div>
             </div>
           </div>
           <div class="flex flex-col items-center md:items-end gap-2">
