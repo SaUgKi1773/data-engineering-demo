@@ -150,13 +150,17 @@ from ${by_league}
 order by home_win_pct
 ```
 
-```sql minutes
-select period, 100 * sum(goals) / sum(sum(goals)) over () as share
-from crossleague.mart_goal_minute
+```sql goal_groups
+select
+  league_name,
+  100 * sum(matches_0_1_goals)    / nullif(sum(matches), 0) as "0-1 goals",
+  100 * sum(matches_2_3_goals)    / nullif(sum(matches), 0) as "2-3 goals",
+  100 * sum(matches_4_plus_goals) / nullif(sum(matches), 0) as "4+ goals"
+from crossleague.mart_league_season
 where league_name in ${inputs.league.value}
   and ('${inputs.season.value}' = 'All seasons' or season = '${inputs.season.value}')
 group by 1
-order by cast(split_part(period, '-', 1) as int)
+order by "4+ goals" desc
 ```
 
 ```sql scorers
@@ -255,8 +259,8 @@ limit 10
 <BarChart data={results} x=league_name y={['Home win','Draw','Away win']} type=stacked swapXY=true colorPalette={['#1f5fa8','#c9d1da','#7fb0e0']} labels=true stackTotalLabel=false sort=false yFmt='0' yMax=100 yAxisLabels=false yGridlines=false chartAreaHeight=230 />
 </div>
 <div class="rounded-lg border border-gray-200 bg-white p-4">
-<div class="text-sm font-semibold text-gray-900">Goals by minute (% of goals)</div>
-<BarChart data={minutes} x=period y=share colorPalette={['#1f5fa8']} labels=true sort=false yFmt='0.0' yAxisLabels=false yGridlines=false chartAreaHeight=245 />
+<div class="text-sm font-semibold text-gray-900">Goals in a match (% of matches)</div>
+<BarChart data={goal_groups} x=league_name y={['0-1 goals','2-3 goals','4+ goals']} type=stacked swapXY=true colorPalette={['#c9dcf0','#7fb0e0','#1f5fa8']} labels=true stackTotalLabel=false sort=false yFmt='0' yMax=100 yAxisLabels=false yGridlines=false chartAreaHeight=230 />
 </div>
 </div>
 

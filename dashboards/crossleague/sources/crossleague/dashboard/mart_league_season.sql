@@ -57,6 +57,9 @@ SELECT
     (COUNT(*) FILTER (WHERE home_goals = away_goals))::DOUBLE        AS draws,
     (COUNT(*) FILTER (WHERE home_goals < away_goals))::DOUBLE        AS away_wins,
     (COUNT(*) FILTER (WHERE home_goals > 0 AND away_goals > 0))::DOUBLE AS both_scored,
+    (COUNT(*) FILTER (WHERE home_goals + away_goals <= 1))::DOUBLE   AS matches_0_1_goals,
+    (COUNT(*) FILTER (WHERE home_goals + away_goals IN (2, 3)))::DOUBLE AS matches_2_3_goals,
+    (COUNT(*) FILTER (WHERE home_goals + away_goals >= 4))::DOUBLE   AS matches_4_plus_goals,
     -- a match without a single corner is one whose statistics were not recorded
     (COUNT(*) FILTER (WHERE corners > 0))::DOUBLE                    AS stat_matches,
     (SUM(shots_on_target) FILTER (WHERE corners > 0))::DOUBLE        AS shots_on_target,
