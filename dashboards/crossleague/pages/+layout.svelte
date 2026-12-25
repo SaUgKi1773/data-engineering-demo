@@ -14,6 +14,7 @@
   import { EvidenceDefaultLayout } from '@evidence-dev/core-components';
   import { onMount } from 'svelte';
   import { inject } from '@vercel/analytics';
+  import HubLink from '../components/HubLink.svelte';
   import InstallBanner from '../components/InstallBanner.svelte';
 
   export let data;
@@ -34,6 +35,7 @@
   </div>
 </EvidenceDefaultLayout>
 
+<HubLink />
 <InstallBanner />
 
 <style>
