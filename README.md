@@ -503,7 +503,7 @@ Every site is its own Evidence.dev app. They share the warehouse, the component 
 
 **Hub** — the group front door: a spinning globe highlighting covered countries, the story of the group, live group-wide counters sourced from the dimensions, and a shelf linking every site.
 
-**Cross-League Analytics** — the covered leagues side by side, measured the same way, with pages for leagues, clubs, matches and players.
+**Cross-League Analytics** — the covered leagues side by side on one dashboard, filtered by season and league: headline figures, a league comparison table, any measure by league and by season, match results, goals by minute, top scorers and top clubs.
 
 **League sites** — each ships the same core page set, plus a persistent side pane (hideable) and a mobile bottom bar for navigation, an installable PWA manifest, and a shared footer showing data freshness.
 

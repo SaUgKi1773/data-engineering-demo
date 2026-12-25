@@ -13,21 +13,10 @@
   import '../app.css';
   import { EvidenceDefaultLayout } from '@evidence-dev/core-components';
   import { onMount } from 'svelte';
-  import { afterNavigate } from '$app/navigation';
   import { inject } from '@vercel/analytics';
-  import HeaderMenuButton from '../components/HeaderMenuButton.svelte';
-  import SideNav from '../components/SideNav.svelte';
-  import BottomNav from '../components/BottomNav.svelte';
   import InstallBanner from '../components/InstallBanner.svelte';
 
   export let data;
-
-  let menuOpen = false;
-
-  afterNavigate(() => {
-    menuOpen = false;
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  });
 
   onMount(() => {
     inject();
@@ -39,32 +28,19 @@
   });
 </script>
 
-<EvidenceDefaultLayout {data} hideBreadcrumbs={true} neverShowQueries={true} hideMenu={true} logo="/header-logo.svg">
-  <div slot="content" class="nav-content">
+<EvidenceDefaultLayout {data} hideBreadcrumbs={true} neverShowQueries={true} hideMenu={true} logo="/header-logo.svg" maxWidth={1440}>
+  <div slot="content">
     <slot />
   </div>
 </EvidenceDefaultLayout>
 
-<HeaderMenuButton on:open={() => (menuOpen = true)} />
-<SideNav open={menuOpen} on:close={() => (menuOpen = false)} />
-<BottomNav />
-
 <InstallBanner />
 
 <style>
-  /* Keep page content clear of the fixed bottom nav bar (mobile only, where it shows). */
-  @media (max-width: 767px) {
-    .nav-content {
-      padding-bottom: calc(4rem + env(safe-area-inset-bottom) + 1rem);
-    }
-  }
-  :global(header img[alt="Home"]) {
-    height: 2.5rem;
-  }
-  /* Hide Evidence's built-in kebab; navigation is the custom side pane + bottom bar. */
-  :global(header button[aria-label="Menu"]) {
-    display: none;
-  }
-  /* Wide panels scroll inside themselves rather than pushing the page sideways. */
-  :global(body) { overflow-x: hidden; }
+  :global(body) { background-color: #f5f6f8 !important; overflow-x: hidden; }
+  :global(header img[alt="Home"]) { height: 2.5rem; }
+  /* line the last filter up with the cards below it */
+  :global(.filters .mr-2) { margin-right: 0; }
+  /* one page, so there is nothing for Evidence's built-in menu to open */
+  :global(header button[aria-label="Menu"]) { display: none; }
 </style>
