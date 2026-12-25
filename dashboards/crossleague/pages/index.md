@@ -16,6 +16,16 @@ description: Seven top football leagues side by side.
     'Premiership': '#1baf7a', 'Superliga': '#eda100', 'Süper Lig': '#e87ba4'
   };
   const TWO_DECIMALS = ['goals_per_match', 'yellow_cards_per_match', 'red_cards_per_match'];
+
+  // Evidence lists tooltip rows in series order. Same look, highest value first;
+  // a league without that season is left out.
+  const sortedTooltip = (decimals) => (params) =>
+    `<span style="font-weight: 600;">${params[0].value[0]}</span>` +
+    params
+      .filter((p) => p.value[1] != null)
+      .sort((a, b) => b.value[1] - a.value[1])
+      .map((p) => `<br><span style="font-size: 11px;">${p.marker} ${p.seriesName}</span><span style="float: right; margin-left: 10px; font-size: 12px;">${Number(p.value[1]).toFixed(decimals)}</span>`)
+      .join('');
 </script>
 
 ```sql last_updated
@@ -234,7 +244,7 @@ limit 10
 </div>
 <div>
 <div class="mt-2 text-xs text-gray-500">By season</div>
-<LineChart data={measure_by_season} x=season y=value series=league_name seriesColors={LEAGUES} yScale=true sort=false markers=true yFmt={TWO_DECIMALS.includes(inputs.measure?.value) ? '0.00' : '0.0'} chartAreaHeight=215 />
+<LineChart data={measure_by_season} x=season y=value series=league_name seriesColors={LEAGUES} yScale=true sort=false markers=true yFmt={TWO_DECIMALS.includes(inputs.measure?.value) ? '0.00' : '0.0'} chartAreaHeight=215 echartsOptions={{ tooltip: { formatter: sortedTooltip(TWO_DECIMALS.includes(inputs.measure?.value) ? 2 : 1) } }} />
 </div>
 </div>
 </div>
