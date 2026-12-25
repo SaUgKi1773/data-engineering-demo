@@ -98,16 +98,19 @@ from_transfers AS (
 -- abbreviates ("J. Márquez") and corrects itself ("Ángel" -> "Jeremy"). The
 -- canonical form is therefore the most recent NON-abbreviated spelling, which
 -- prefers a real name over an initial and a correction over what it replaced.
+-- Initials can be any letter ("İ.", "Š."). Two spellings in the same match are
+-- settled by length, then alphabetically, so every run picks the same one.
 from_highlightly_events AS (
     SELECT
         player_id,
-        FIRST(player_name ORDER BY is_abbreviated ASC, starting_at DESC) AS player_name
+        FIRST(player_name ORDER BY is_abbreviated ASC, starting_at DESC,
+                                   LENGTH(player_name) DESC, player_name) AS player_name
     FROM (
         SELECT
             e.player_id,
             e.player_name,
             f.starting_at,
-            regexp_matches(e.player_name, '^[A-Za-zÀ-ÿ]\.') AS is_abbreviated
+            regexp_matches(e.player_name, '^\P{L}*\p{L}\.') AS is_abbreviated
         FROM {{ ref('fixture_events') }} e
         JOIN {{ ref('fixtures') }} f ON f.id = e.fixture_id AND f._source = e._source
         WHERE e._source = 'highlightly'
