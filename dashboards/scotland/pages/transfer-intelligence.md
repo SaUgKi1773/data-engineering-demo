@@ -226,7 +226,7 @@ order by (fee_eur is null), fee_eur desc, transfer_date desc
 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 my-5">
   <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-4 flex flex-col">
     <div class="text-gray-400 text-xs uppercase tracking-wide text-center">Deals</div>
-    <div class="text-3xl font-black text-gray-900 leading-none mt-2 text-center">{kpi[0]?.deals}</div>
+    <div class="text-xl md:text-3xl font-black text-gray-900 leading-none mt-2 text-center">{kpi[0]?.deals}</div>
     <div class="flex justify-between items-center mt-3">
       <span class="text-[11px] text-gray-400">Prev: {kpi[0]?.prev_deals ?? '—'}</span>
       {#if kpi[0]?.deals_ratio != null}<span class="text-sm font-bold {kpi[0].deals_ratio >= 1 ? 'text-green-600' : 'text-red-500'}">{kpi[0].deals_ratio >= 1 ? '▲' : '▼'}</span>{/if}
@@ -234,7 +234,7 @@ order by (fee_eur is null), fee_eur desc, transfer_date desc
   </div>
   <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-4 flex flex-col">
     <div class="text-gray-400 text-xs uppercase tracking-wide text-center">Total Deal Amount</div>
-    <div class="text-3xl font-black text-gray-900 leading-none mt-2 text-center">€{kpi[0]?.total_m ?? '—'}m</div>
+    <div class="text-xl md:text-3xl font-black text-gray-900 leading-none mt-2 text-center">€{kpi[0]?.total_m ?? '—'}m</div>
     <div class="flex justify-between items-center mt-3">
       <span class="text-[11px] text-gray-400">Prev: €{kpi[0]?.prev_total_m ?? '—'}m</span>
       {#if kpi[0]?.total_ratio != null}<span class="text-sm font-bold {kpi[0].total_ratio >= 1 ? 'text-green-600' : 'text-red-500'}">{kpi[0].total_ratio >= 1 ? '▲' : '▼'}</span>{/if}
@@ -242,7 +242,7 @@ order by (fee_eur is null), fee_eur desc, transfer_date desc
   </div>
   <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-4 flex flex-col">
     <div class="text-gray-400 text-xs uppercase tracking-wide text-center">Avg Deal Amount</div>
-    <div class="text-3xl font-black text-gray-900 leading-none mt-2 text-center">€{kpi[0]?.avg_m ?? '—'}m</div>
+    <div class="text-xl md:text-3xl font-black text-gray-900 leading-none mt-2 text-center">€{kpi[0]?.avg_m ?? '—'}m</div>
     <div class="flex justify-between items-center mt-3">
       <span class="text-[11px] text-gray-400">Prev: €{kpi[0]?.prev_avg_m ?? '—'}m</span>
       {#if kpi[0]?.avg_ratio != null}<span class="text-sm font-bold {kpi[0].avg_ratio >= 1 ? 'text-green-600' : 'text-red-500'}">{kpi[0].avg_ratio >= 1 ? '▲' : '▼'}</span>{/if}
@@ -250,7 +250,7 @@ order by (fee_eur is null), fee_eur desc, transfer_date desc
   </div>
   <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-4 flex flex-col">
     <div class="text-gray-400 text-xs uppercase tracking-wide text-center">Fee Disclosed Deals</div>
-    <div class="text-3xl font-black text-gray-900 leading-none mt-2 text-center">{kpi[0]?.paid}</div>
+    <div class="text-xl md:text-3xl font-black text-gray-900 leading-none mt-2 text-center">{kpi[0]?.paid}</div>
     <div class="flex justify-between items-center mt-3">
       <span class="text-[11px] text-gray-400">Prev: {kpi[0]?.prev_paid ?? '—'}</span>
       {#if kpi[0]?.paid_ratio != null}<span class="text-sm font-bold {kpi[0].paid_ratio >= 1 ? 'text-green-600' : 'text-red-500'}">{kpi[0].paid_ratio >= 1 ? '▲' : '▼'}</span>{/if}

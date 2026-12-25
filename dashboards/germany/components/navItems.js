@@ -30,7 +30,8 @@ export const navGroups = [
       { href: '/team-analytics', label: 'Team Intelligence', emoji: '👥', tint: '#f0f9ff' },
       { href: '/player-analytics', label: 'Player Intelligence', emoji: '👟', tint: '#eef2ff' },
       { href: '/stadium-analytics', label: 'Stadium Intelligence', emoji: '🏟️', tint: '#fff7ed' },
-      { href: '/referee-analytics', label: 'Referee Intelligence', emoji: '🟨', tint: '#fef2f2' }
+      { href: '/referee-analytics', label: 'Referee Intelligence', emoji: '🟨', tint: '#fef2f2' },
+      { href: '/transfer-intelligence', label: 'Transfer Intelligence', emoji: '🔁', tint: '#faf5ff' }
     ]
   },
   {
