@@ -181,6 +181,8 @@ erDiagram
         boolean is_current_season_england
         varchar season_germany
         boolean is_current_season_germany
+        varchar season_germany_2
+        boolean is_current_season_germany_2
     }
 
     dim_time {

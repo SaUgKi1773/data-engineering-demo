@@ -8,7 +8,7 @@
 -- structured differently.
 
 
-{% macro is_league_match(league_id_col, stage_type_col) %}
+{% macro is_league_match(league_id_col, stage_type_col, round_name_col) %}
     {#-
         "Does this fixture belong to its own league's competition?"
         The scope rule for every league fact — decides what exists in
@@ -40,6 +40,11 @@
         -- domestic competition. Liga MX's liguilla is included deliberately —
         -- it is the competition's own title decider, not a different cup.
         WHEN {{ league_id_col }} IN (119924, 173537, 223746) THEN TRUE
+        -- 2. Bundesliga: the feed also carries the relegation play-off against
+        -- a club from another division ("Relegation Round"). Only the numbered
+        -- rounds are league matches.
+        WHEN {{ league_id_col }} = 68013
+            THEN COALESCE(regexp_matches({{ round_name_col }}, ' - [0-9]+$'), FALSE)
         ELSE FALSE
     END)
 {% endmacro %}
@@ -60,8 +65,9 @@
     (CASE
         WHEN {{ league_id_col }} IN (271, 501, 8, 82) THEN {{ stage_type_col }} = 'GROUP_STAGE'
         -- Spain and Turkey are pure double round-robins: every fixture in the
-        -- feed is a numbered league round and every one awards points.
-        WHEN {{ league_id_col }} IN (119924, 173537) THEN TRUE
+        -- feed is a numbered league round and every one awards points. So is
+        -- 2. Bundesliga once is_league_match has left the play-off out.
+        WHEN {{ league_id_col }} IN (68013, 119924, 173537) THEN TRUE
         -- Liga MX diverges. The Apertura/Clausura table is the numbered rounds
         -- only; the liguilla decides the title but adds nothing to the table,
         -- so those fixtures carry NULL points.
