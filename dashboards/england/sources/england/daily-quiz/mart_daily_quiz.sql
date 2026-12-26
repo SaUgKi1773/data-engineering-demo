@@ -196,21 +196,21 @@ candidates AS (
         ('club_wins',         'clubs', 'Which club won the most matches',                         wins,            wins || ' wins'),
         ('club_draws',        'clubs', 'Which club drew the most matches',                        draws,           draws || ' draws'),
         ('club_losses',       'clubs', 'Which club lost the most matches',                        losses,          losses || ' defeats'),
-        ('club_goals',        'clubs', 'Which club scored the most goals per match',              goals_for / matches::DOUBLE,      ROUND(goals_for / matches::DOUBLE, 2) || ' per match'),
-        ('club_defence',      'clubs', 'Which club conceded the fewest goals per match',          -goals_against / matches::DOUBLE, ROUND(goals_against / matches::DOUBLE, 2) || ' per match'),
-        ('club_clean_sheets', 'clubs', 'Which club kept a clean sheet most often',                clean_sheet_pct, ROUND(clean_sheet_pct) || '% of matches'),
-        ('style_corners',     'playing style', 'Which club won the most corners per match',        CASE WHEN stats_ok THEN corners END,             ROUND(corners, 2) || ' per match'),
-        ('style_possession',  'playing style', 'Which club had the most possession',               CASE WHEN stats_ok THEN possession END,          ROUND(possession, 1) || '%'),
-        ('style_shots',       'playing style', 'Which club had the most shots on goal per match',  CASE WHEN lineup_ok THEN shots_on_target END,    ROUND(shots_on_target, 2) || ' per match'),
-        ('style_key_passes',  'playing style', 'Which club played the most key passes per match',  CASE WHEN lineup_ok THEN key_passes END,         ROUND(key_passes, 2) || ' per match'),
-        ('style_chances',     'playing style', 'Which club created the most big chances per match', CASE WHEN lineup_ok THEN big_chances END,       ROUND(big_chances, 2) || ' per match'),
-        ('style_final_third', 'playing style', 'Which club played the most passes into the final third per match', CASE WHEN lineup_ok THEN final_third_passes END, ROUND(final_third_passes, 1) || ' per match'),
-        ('style_fouls_drawn', 'playing style', 'Which club was fouled most often per match',       CASE WHEN lineup_ok THEN fouls_drawn END,        ROUND(fouls_drawn, 2) || ' per match'),
-        ('style_passing',     'playing style', 'Which club had the best pass accuracy',            CASE WHEN lineup_ok THEN pass_pct END,           ROUND(pass_pct, 1) || '%'),
-        ('style_tackling',    'playing style', 'Which club won the largest share of its tackles',  CASE WHEN lineup_ok THEN tackle_pct END,         ROUND(tackle_pct, 1) || '%'),
-        ('style_duels',       'playing style', 'Which club won the largest share of its duels',    CASE WHEN lineup_ok THEN duel_pct END,           ROUND(duel_pct, 1) || '%'),
-        ('style_aerials',     'playing style', 'Which club won the largest share of its headers in the air', CASE WHEN lineup_ok THEN aerial_pct END, ROUND(aerial_pct, 1) || '%'),
-        ('style_dribbles',    'playing style', 'Which club completed the largest share of its dribbles', CASE WHEN lineup_ok THEN dribble_pct END,  ROUND(dribble_pct, 1) || '%')
+        ('club_goals',        'clubs', 'Which club scored the most goals per match',              goals_for / matches::DOUBLE,      FORMAT('{:.2f} per match', goals_for / matches::DOUBLE)),
+        ('club_defence',      'clubs', 'Which club conceded the fewest goals per match',          -goals_against / matches::DOUBLE, FORMAT('{:.2f} per match', goals_against / matches::DOUBLE)),
+        ('club_clean_sheets', 'clubs', 'Which club kept a clean sheet most often',                clean_sheet_pct, FORMAT('{:.0f}% of matches', clean_sheet_pct)),
+        ('style_corners',     'playing style', 'Which club won the most corners per match',        CASE WHEN stats_ok THEN corners END,             FORMAT('{:.2f} per match', corners)),
+        ('style_possession',  'playing style', 'Which club had the most possession',               CASE WHEN stats_ok THEN possession END,          FORMAT('{:.1f}%', possession)),
+        ('style_shots',       'playing style', 'Which club had the most shots on goal per match',  CASE WHEN lineup_ok THEN shots_on_target END,    FORMAT('{:.2f} per match', shots_on_target)),
+        ('style_key_passes',  'playing style', 'Which club played the most key passes per match',  CASE WHEN lineup_ok THEN key_passes END,         FORMAT('{:.2f} per match', key_passes)),
+        ('style_chances',     'playing style', 'Which club created the most big chances per match', CASE WHEN lineup_ok THEN big_chances END,       FORMAT('{:.2f} per match', big_chances)),
+        ('style_final_third', 'playing style', 'Which club played the most passes into the final third per match', CASE WHEN lineup_ok THEN final_third_passes END, FORMAT('{:.1f} per match', final_third_passes)),
+        ('style_fouls_drawn', 'playing style', 'Which club was fouled most often per match',       CASE WHEN lineup_ok THEN fouls_drawn END,        FORMAT('{:.2f} per match', fouls_drawn)),
+        ('style_passing',     'playing style', 'Which club had the best pass accuracy',            CASE WHEN lineup_ok THEN pass_pct END,           FORMAT('{:.1f}%', pass_pct)),
+        ('style_tackling',    'playing style', 'Which club won the largest share of its tackles',  CASE WHEN lineup_ok THEN tackle_pct END,         FORMAT('{:.1f}%', tackle_pct)),
+        ('style_duels',       'playing style', 'Which club won the largest share of its duels',    CASE WHEN lineup_ok THEN duel_pct END,           FORMAT('{:.1f}%', duel_pct)),
+        ('style_aerials',     'playing style', 'Which club won the largest share of its aerial duels', CASE WHEN lineup_ok THEN aerial_pct END, FORMAT('{:.1f}%', aerial_pct)),
+        ('style_dribbles',    'playing style', 'Which club completed the largest share of its dribbles', CASE WHEN lineup_ok THEN dribble_pct END,  FORMAT('{:.1f}%', dribble_pct))
     ) v(question_type, theme, question, value, detail)
 
     UNION ALL
@@ -265,7 +265,7 @@ candidates AS (
     FROM stadiums x, LATERAL (VALUES
         ('stadium_away_wins',  'At which stadium did the home side lose the most matches', away_wins, away_wins || ' defeats'),
         ('stadium_draws',      'Which stadium saw the most draws',                        draws,     draws || ' draws'),
-        ('stadium_fortress',   'At which stadium did the home side win most often',       CASE WHEN matches >= 5 THEN home_win_pct END, ROUND(home_win_pct) || '% home wins')
+        ('stadium_fortress',   'At which stadium did the home side win most often',       CASE WHEN matches >= 5 THEN home_win_pct END, FORMAT('{:.0f}% home wins', home_win_pct))
     ) v(question_type, question, value, detail)
 
     UNION ALL
@@ -277,14 +277,14 @@ candidates AS (
                SUM(fee_m) FILTER (WHERE direction = 'Outgoing') AS received
         FROM transfers GROUP BY ALL
     ) x, LATERAL (VALUES
-        ('transfer_spent',    'Which club spent the most on transfers in',    spent,    '€' || ROUND(spent) || 'm'),
-        ('transfer_received', 'Which club received the most for players in',  received, '€' || ROUND(received) || 'm')
+        ('transfer_spent',    'Which club spent the most on transfers in',    spent,    FORMAT('€{:.0f}m', spent)),
+        ('transfer_received', 'Which club received the most for players in',  received, FORMAT('€{:.0f}m', received))
     ) v(question_type, question, value, detail)
 
     UNION ALL
     SELECT CASE direction WHEN 'Incoming' THEN 'transfer_signing' ELSE 'transfer_sale' END, 'transfers', scope, is_current,
            CASE direction WHEN 'Incoming' THEN 'Who was the most expensive signing of ' ELSE 'Who was the most expensive sale of ' END || scope || '?',
-           player, MAX(fee_m)::DOUBLE, '€' || ROUND(MAX(fee_m), 1) || 'm', NULL, NULL
+           player, MAX(fee_m)::DOUBLE, FORMAT('€{:.1f}m', MAX(fee_m)), NULL, NULL
     FROM transfers
     WHERE direction IN ('Incoming', 'Outgoing') AND fee_m > 0
     GROUP BY direction, scope, is_current, player
@@ -292,7 +292,7 @@ candidates AS (
     UNION ALL
     SELECT 'transfer_club_signing', 'transfers', scope || club, is_current,
            'Who was the most expensive signing of ' || club || ' in ' || scope || '?',
-           player, MAX(fee_m)::DOUBLE, '€' || ROUND(MAX(fee_m), 1) || 'm', NULL, NULL
+           player, MAX(fee_m)::DOUBLE, FORMAT('€{:.1f}m', MAX(fee_m)), NULL, NULL
     FROM transfers
     WHERE direction = 'Incoming' AND fee_m > 0
     GROUP BY scope, club, is_current, player
@@ -314,9 +314,9 @@ candidates AS (
     SELECT v.question_type, 'last round', 'round ' || m.round, TRUE, v.question || ' in round ' || m.round || '?',
            m.club, v.value::DOUBLE, v.detail || ' against ' || opponent, NULL, NULL
     FROM club_matches m JOIN last_round USING (season, round), LATERAL (VALUES
-        ('round_possession', 'Which club had the most possession',     ball_possession_pct, ROUND(ball_possession_pct) || '%'),
+        ('round_possession', 'Which club had the most possession',     ball_possession_pct, FORMAT('{:.0f}%', ball_possession_pct)),
         ('round_shots',      'Which club had the most shots on goal',  shots_on_target,     shots_on_target::INT || ' shots'),
-        ('round_passing',    'Which club had the best pass accuracy',  passes_accurate / NULLIF(passes_total, 0), ROUND(100.0 * passes_accurate / NULLIF(passes_total, 0), 1) || '%'),
+        ('round_passing',    'Which club had the best pass accuracy',  passes_accurate / NULLIF(passes_total, 0), FORMAT('{:.1f}%', 100.0 * passes_accurate / NULLIF(passes_total, 0))),
         ('round_key_passes', 'Which club played the most key passes',  key_passes,          key_passes::INT || ' key passes')
     ) v(question_type, question, value, detail)
 
@@ -349,7 +349,8 @@ candidates AS (
            CASE WHEN l.player_sk = f.player_sk THEN 'minute ' || f.minute_of_match ELSE '' END, NULL, NULL
     FROM this_day h
     JOIN (SELECT * FROM goals QUALIFY RANK() OVER (PARTITION BY match_sk ORDER BY minute_of_match, stoppage_offset) = 1
-                                  AND COUNT(*) OVER (PARTITION BY match_sk, minute_of_match, stoppage_offset) = 1) f
+                                  AND COUNT(*) OVER (PARTITION BY match_sk, minute_of_match, stoppage_offset) = 1
+                                  AND BOOL_AND(minute_bucket_sort IS NOT NULL) OVER (PARTITION BY match_sk)) f
       ON f.match_id = h.match_id AND f.has_player AND NOT f.is_own_goal
     JOIN lineups l ON l.match_id = h.match_id
     QUALIFY ROW_NUMBER() OVER (PARTITION BY h.match_id ORDER BY l.player_sk = f.player_sk DESC, l.goals_scored DESC, l.rating DESC, l.player) <= 4
@@ -373,7 +374,7 @@ candidates AS (
                STRING_AGG(COALESCE(g.goals, 0), ',' ORDER BY b.minute_bucket_sort) AS bars,
                STRING_AGG(b.minute_bucket, ',' ORDER BY b.minute_bucket_sort)      AS labels
         FROM (SELECT DISTINCT s.season, s.is_current, s.when_text, p.club FROM played p JOIN seasons s USING (season) WHERE s.goals_ok) c
-        CROSS JOIN (SELECT DISTINCT minute_bucket, minute_bucket_sort FROM goals) b
+        CROSS JOIN (SELECT DISTINCT minute_bucket, minute_bucket_sort FROM goals WHERE minute_bucket_sort <= 8) b
         LEFT JOIN (SELECT season, club, minute_bucket, COUNT(*) AS goals FROM goals GROUP BY 1, 2, 3) g
                ON g.season = c.season AND g.club = c.club AND g.minute_bucket = b.minute_bucket
         GROUP BY 1, 2, 3, 4 HAVING SUM(COALESCE(g.goals, 0)) >= 15
@@ -448,12 +449,12 @@ answer_pages AS (
         ('transfer_signing',     '/transfer-intelligence', 'year {year}, Transfer Ledger'),
         ('transfer_sale',        '/transfer-intelligence', 'year {year}, Transfer Ledger, Outgoing'),
         ('transfer_club_signing','/transfer-intelligence', 'year {year} and the club, Transfer Ledger'),
-        ('round_goals',          '/match-results',         'the last round, Goals'),
-        ('round_chances',        '/match-results',         'the last round, Big Chances'),
-        ('round_possession',     '/league-analytics',      'the last round, Possession & Control, Average Possession %'),
-        ('round_shots',          '/league-analytics',      'the last round, Attacking, Shots on Goal per Match'),
-        ('round_passing',        '/league-analytics',      'the last round, Possession & Control, Pass Accuracy %'),
-        ('round_key_passes',     '/league-analytics',      'the last round, Creativity, Key Passes per Match'),
+        ('round_goals',          '/match-results',         '{scope}, Goals'),
+        ('round_chances',        '/match-results',         '{scope}, Big Chances'),
+        ('round_possession',     '/league-analytics',      '{scope}, Possession & Control, Average Possession %'),
+        ('round_shots',          '/league-analytics',      '{scope}, Attacking, Shots on Goal per Match'),
+        ('round_passing',        '/league-analytics',      '{scope}, Possession & Control, Pass Accuracy %'),
+        ('round_key_passes',     '/league-analytics',      '{scope}, Creativity, Key Passes per Match'),
         ('day_score',            '/match-analysis',        ''),
         ('day_rating',           '/match-analysis',        ''),
         ('day_first_goal',       '/match-analysis',        ''),
@@ -533,7 +534,8 @@ SELECT
     t.question_type,
     r.question,
     CASE WHEN w.page = '/match-analysis' THEN '/match-analysis?match=' || t.scope ELSE w.page END AS page,
-    REPLACE(REPLACE(w.where_to_look, '{season}', LEFT(t.scope, 7)), '{year}', LEFT(t.scope, 4)) AS where_to_look,
+    REPLACE(REPLACE(REPLACE(w.where_to_look,
+        '{season}', LEFT(t.scope, 7)), '{year}', LEFT(t.scope, 4)), '{scope}', t.scope) AS where_to_look,
     r.entity                                                                        AS option,
     r.place = 1                                                                     AS is_correct,
     -- "1 goals" becomes "1 goal", "1 key passes" becomes "1 key pass"

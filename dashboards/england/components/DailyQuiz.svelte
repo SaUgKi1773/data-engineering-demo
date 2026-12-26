@@ -107,7 +107,7 @@
       </div>
       <div class="flex gap-1.5" aria-label="Progress">
         {#each questions as q, i}
-          <span class="h-2 w-6 rounded-full" style="background:{answers[q.n] ? (isRight(q) ? '#16a34a' : '#dc2626') : i === step ? accent : '#e5e7eb'};"></span>
+          <span class="h-2 w-6 rounded-full" style="background:{answers[q.n] ? (isRight(q) ? '#16a34a' : '#dc2626') : i === step ? '#4b5563' : '#e5e7eb'};"></span>
         {/each}
       </div>
     </div>
@@ -123,7 +123,7 @@
             <span class="font-medium">{question.barsTitle}</span>
             {#if isResults}
               <span class="flex gap-3">
-                {#each [['Won', accent], ['Drawn', '#9ca3af'], ['Lost', '#e0803a']] as [label, colour]}
+                {#each [['Won', '#16a34a'], ['Drawn', '#9ca3af'], ['Lost', '#dc2626']] as [label, colour]}
                   <span class="flex items-center gap-1"><span class="h-2 w-2 rounded-sm" style="background:{colour};"></span>{label}</span>
                 {/each}
               </span>
@@ -131,7 +131,7 @@
           </div>
           <svg viewBox="0 0 100 124" preserveAspectRatio="none" class="block h-36 w-full" role="img" aria-label="Bars: {question.bars.join(', ')}">
             {#each layout(question.bars) as b}
-              <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={b.value > 0 ? accent : b.value < 0 ? '#e0803a' : '#9ca3af'} />
+              <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={b.value === 0 ? '#9ca3af' : !isResults ? accent : b.value > 0 ? '#16a34a' : '#dc2626'} />
             {/each}
             <line x1="0" x2="100" y1={layout(question.bars)[0].zero} y2={layout(question.bars)[0].zero} stroke="#d1d5db" stroke-width="1" vector-effect="non-scaling-stroke" />
           </svg>
