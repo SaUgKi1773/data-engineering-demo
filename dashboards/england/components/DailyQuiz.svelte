@@ -1,0 +1,211 @@
+<script>
+  // The daily quiz: one question at a time, then the score.
+  // Questions and answers come from mart_daily_quiz. Progress and streak are kept
+  // in the visitor's own browser only.
+  import { onMount } from 'svelte';
+  import { navGroups } from './navItems.js';
+
+  export let data = [];
+  export let brand = '';
+  export let accent = '#3d2f8f';
+
+  const DAY_KEY = 'daily_quiz_today';
+  const STREAK_KEY = 'daily_quiz_streak';
+  const pages = new Map(navGroups.flatMap((g) => g.items).map((i) => [i.href, i.label]));
+
+  // Where to see the answer; nothing when the page is not on this site
+  function link(q) {
+    if (!q.page) return null;
+    if (q.page.startsWith('/match-analysis')) return 'See it in Match Analysis';
+    return pages.has(q.page) ? `See it in ${pages.get(q.page)}: ${q.where}` : null;
+  }
+
+  let answers = {};   // question number → chosen option text
+  let step = 0;       // index of the question on screen; 5 = the result
+  let streak = 0;
+  let ready = false;
+  let copied = false;
+
+  $: rows = Array.from(data ?? []);
+  $: questions = Object.values(
+    rows.reduce((all, r) => {
+      const n = Number(r.question_number);
+      all[n] ??= { n, text: r.question, page: r.page, where: r.where_to_look, bars: r.chart ? r.chart.split(',').map(Number) : null, barsTitle: r.chart_title, labels: r.chart_labels?.split(','), options: [] };
+      all[n].options.push({ text: r.option, correct: r.is_correct, detail: r.detail });
+      return all;
+    }, {})
+  );
+  $: date = rows[0]?.quiz_date;
+  $: theme = rows[0]?.day_theme ?? '';
+  // Saved answers only count for exactly these questions
+  $: signature = date + questions.map((q) => q.text + q.options.map((o) => o.text)).join('|');
+
+  $: question = questions[step];
+  $: chosen = question ? answers[question.n] : null;
+  $: isRight = (q) => q.options.find((o) => o.correct)?.text === answers[q.n];
+  $: score = questions.filter(isRight).length;
+  $: squares = questions.map((q) => (isRight(q) ? '🟩' : '🟥')).join('');
+  $: verdict = ['Tough day. Tomorrow is a new one.', 'One on the board.', 'Not bad.', 'Solid.', 'So close to perfect.', 'Perfect!'][score];
+
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+  const dayBefore = (d) => new Date(Date.parse(d) - 86400000).toISOString().slice(0, 10);
+
+  let mounted = false;
+  onMount(() => (mounted = true));
+  $: if (mounted && questions.length && !ready) {
+    const saved = read(DAY_KEY);
+    if (saved?.signature === signature) ({ answers, step } = saved);
+    const s = read(STREAK_KEY);
+    streak = s && (s.date === date || s.date === dayBefore(date)) ? s.days : 0;
+    ready = true;
+  }
+
+  const save = () => write(DAY_KEY, { signature, answers, step });
+
+  function answer(option) {
+    if (chosen) return;
+    answers = { ...answers, [question.n]: option.text };
+    save();
+  }
+
+  function next() {
+    step += 1;
+    if (step === questions.length && read(STREAK_KEY)?.date !== date) {
+      streak += 1;
+      write(STREAK_KEY, { date, days: streak });
+    }
+    save();
+  }
+
+  async function copy() {
+    const text = `${brand} Quiz ${squares} ${score}/${questions.length}\n${window.location.origin}/daily-quiz`;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+      setTimeout(() => (copied = false), 2000);
+    } catch {}
+  }
+
+  // Bars around a zero line; zero itself is a thin mark on the line
+  const layout = (bars) => {
+    const up = Math.max(0, ...bars), down = Math.max(0, ...bars.map((b) => -b)), unit = 96 / Math.max(1, up + down), w = 100 / bars.length;
+    return bars.map((b, i) => ({
+      value: b, x: i * w + w * 0.15, w: w * 0.7,
+      y: 14 + (up - Math.max(b, 0)) * unit - (b === 0 ? 1.5 : 0), h: b === 0 ? 3 : Math.abs(b) * unit, zero: 14 + up * unit
+    }));
+  };
+</script>
+
+{#if questions.length && ready}
+<div class="mx-auto max-w-2xl">
+  <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:p-7">
+
+    <div class="mb-5 flex items-center justify-between gap-4">
+      <div class="text-[11px] font-semibold uppercase tracking-widest text-gray-400">
+        {new Date(date).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })} · {theme}
+      </div>
+      <div class="flex gap-1.5" aria-label="Progress">
+        {#each questions as q, i}
+          <span class="h-2 w-6 rounded-full" style="background:{answers[q.n] ? (isRight(q) ? '#16a34a' : '#dc2626') : i === step ? accent : '#e5e7eb'};"></span>
+        {/each}
+      </div>
+    </div>
+
+    {#if question}
+      <div class="mb-1 text-xs text-gray-400">Question {step + 1} of {questions.length}</div>
+      <div class="mb-5 text-lg font-semibold leading-snug text-gray-900 md:text-xl">{question.text}</div>
+
+      {#if question.bars}
+        {@const isResults = question.bars.some((b) => b < 0)}
+        <div class="mb-5 rounded-xl bg-gray-50 px-3 py-3">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 text-xs text-gray-600">
+            <span class="font-medium">{question.barsTitle}</span>
+            {#if isResults}
+              <span class="flex gap-3">
+                {#each [['Won', accent], ['Drawn', '#9ca3af'], ['Lost', '#e0803a']] as [label, colour]}
+                  <span class="flex items-center gap-1"><span class="h-2 w-2 rounded-sm" style="background:{colour};"></span>{label}</span>
+                {/each}
+              </span>
+            {/if}
+          </div>
+          <svg viewBox="0 0 100 124" preserveAspectRatio="none" class="block h-36 w-full" role="img" aria-label="Bars: {question.bars.join(', ')}">
+            {#each layout(question.bars) as b}
+              <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={b.value > 0 ? accent : b.value < 0 ? '#e0803a' : '#9ca3af'} />
+            {/each}
+            <line x1="0" x2="100" y1={layout(question.bars)[0].zero} y2={layout(question.bars)[0].zero} stroke="#d1d5db" stroke-width="1" vector-effect="non-scaling-stroke" />
+          </svg>
+          <!-- a full season has too many matches for a number under every bar -->
+          {#if question.bars.length <= 20}
+          <div class="flex text-center text-[10px] text-gray-500 md:text-xs">
+            {#each question.bars as b}<span class="flex-1">{b > 0 && isResults ? '+' : ''}{b}</span>{/each}
+          </div>
+          {#if question.labels}
+          <div class="mt-1 flex border-t border-gray-200 pt-1 text-center text-[10px] text-gray-400 md:text-xs">
+            {#each question.labels as label}<span class="flex-1">{label}</span>{/each}
+          </div>
+          {/if}
+          {/if}
+        </div>
+      {/if}
+
+      <div class="grid gap-2.5">
+        {#each question.options as option}
+          <button
+            type="button"
+            disabled={!!chosen}
+            on:click={() => answer(option)}
+            class="flex min-h-[3rem] w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left text-sm font-medium transition-colors
+              {!chosen ? 'border-gray-200 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50'
+                : option.correct ? 'border-green-600 bg-green-50 text-green-900'
+                : option.text === chosen ? 'border-red-500 bg-red-50 text-red-900'
+                : 'border-gray-200 bg-white text-gray-500'}"
+          >
+            <span>{#if chosen && option.correct}✓ {:else if option.text === chosen}✗ {/if}{option.text}</span>
+            {#if chosen}<span class="flex-shrink-0 text-xs font-normal opacity-80">{option.detail}</span>{/if}
+          </button>
+        {/each}
+      </div>
+
+      {#if chosen}
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-live="polite">
+          <div class="text-sm">
+            <span class="font-semibold {isRight(question) ? 'text-green-700' : 'text-red-600'}">{isRight(question) ? 'Correct!' : 'Not this time.'}</span>
+            {#if link(question)}
+              <a href={question.page} class="mt-1 block text-xs text-gray-500 underline underline-offset-2 hover:text-gray-900">{link(question)}</a>
+            {/if}
+          </div>
+          <button type="button" on:click={next} class="rounded-full px-5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90" style="background:{accent};">
+            {step + 1 === questions.length ? 'See your score' : 'Next question'}
+          </button>
+        </div>
+      {/if}
+
+    {:else}
+      <div class="py-4 text-center">
+        <div class="text-5xl font-bold tracking-tight text-gray-900">{score}<span class="text-gray-300">/{questions.length}</span></div>
+        <div class="mt-3 text-2xl tracking-widest">{squares}</div>
+        <div class="mt-3 text-sm text-gray-600">{verdict} {streak > 1 ? `${streak} days in a row 🔥` : ''}</div>
+        <button type="button" on:click={copy} class="mt-5 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90" style="background:{accent};">
+          {copied ? 'Copied!' : 'Copy your result'}
+        </button>
+        <div class="mt-3 text-xs text-gray-400">Five new questions tomorrow</div>
+      </div>
+
+      <div class="mt-3 divide-y divide-gray-100 border-t border-gray-100">
+        {#each questions as q}
+          {@const right = q.options.find((o) => o.correct)}
+          <div class="flex gap-3 py-3 text-sm">
+            <span class="font-semibold {isRight(q) ? 'text-green-700' : 'text-red-600'}">{isRight(q) ? '✓' : '✗'}</span>
+            <div>
+              <div class="text-gray-500">{q.text}</div>
+              <div class="font-medium text-gray-900">{right.text} <span class="font-normal text-gray-500">({right.detail})</span></div>
+              {#if link(q)}<a href={q.page} class="text-xs text-gray-400 underline underline-offset-2 hover:text-gray-900">{link(q)}</a>{/if}
+            </div>
+          </div>
+        {/each}
+      </div>
+    {/if}
+  </div>
+</div>
+{/if}
