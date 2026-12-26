@@ -26,7 +26,7 @@
         -- Highlightly: the phase is carried by the round label alone.
         -- A trailing " - <number>" is a numbered league round in every one of
         -- these competitions.
-        WHEN {{ league_id_col }} IN (119924, 173537, 223746)
+        WHEN {{ league_id_col }} IN (68013, 119924, 173537, 223746)
              AND regexp_matches({{ round_name_col }}, ' - [0-9]+$')                    THEN 'Regular Season'
         WHEN {{ league_id_col }} = 223746 AND {{ round_name_col }} ILIKE '%Reclasificaci%' THEN 'Reclasificación'
         WHEN {{ league_id_col }} = 223746 AND {{ round_name_col }} ILIKE '%Play-off%'      THEN 'Play-offs'

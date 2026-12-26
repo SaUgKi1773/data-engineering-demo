@@ -215,6 +215,11 @@ models:
       - name: is_current_season_germany
         description: True on dates inside the running Bundesliga season.
         tests: [not_null]
+      - name: season_germany_2
+        description: 2. Bundesliga season as 'YYYY/YY'. NULL between seasons and before 2025/26, our first season.
+      - name: is_current_season_germany_2
+        description: True on dates inside the running 2. Bundesliga season.
+        tests: [not_null]
 
   - name: dim_time
     columns:
