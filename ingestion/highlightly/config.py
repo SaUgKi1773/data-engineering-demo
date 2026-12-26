@@ -10,6 +10,7 @@ API_BASE = "https://soccer.highlightly.net"
 # first_season 2020 = all usable history (a one-time paid key backfills it in
 # one go; the season count is not a free-tier budget concern). season=2019 is
 # a stub where checked (partial/COVID-cancelled fixtures) and stays out.
+# 2. Bundesliga starts at 2025 by choice: last season and this one are enough.
 #
 # Know the depth cliff when modelling downstream: 2020-2023 carry only 14-16
 # team measures with NO Expected Goals (and La Liga <= 2023 has NULL
@@ -17,9 +18,10 @@ API_BASE = "https://soccer.highlightly.net"
 # Süper Lig (La Liga 19, Liga MX 23 that season), 39-40 everywhere from 2025.
 # Probes: 2026-07-24 Liga MX, 2026-07-25 La Liga + Süper Lig.
 LEAGUES = {
-    119924: {"name": "La Liga",   "country": "Spain",  "first_season": 2020},
-    223746: {"name": "Liga MX",   "country": "Mexico", "first_season": 2020},
-    173537: {"name": "Süper Lig", "country": "Turkey", "first_season": 2020},
+    119924: {"name": "La Liga",       "country": "Spain",   "first_season": 2020},
+    223746: {"name": "Liga MX",       "country": "Mexico",  "first_season": 2020},
+    173537: {"name": "Süper Lig",     "country": "Turkey",  "first_season": 2020},
+    68013:  {"name": "2. Bundesliga", "country": "Germany", "first_season": 2025},
 }
 
 # Highlightly seasons are SPLIT-YEAR, labelled by the opening year:

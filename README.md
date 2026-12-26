@@ -545,7 +545,7 @@ Marts are many small, purpose-built SQL sources rather than a few shared ones: e
 │   │   ├── api.py              # Sportmonks API client
 │   │   ├── db.py               # MotherDuck connection
 │   │   └── config.py           # Endpoint manifest + env vars
-│   ├── highlightly/            # Bronze: pull La Liga / Liga MX / Süper Lig from Highlightly API
+│   ├── highlightly/            # Bronze: pull La Liga / Liga MX / Süper Lig / 2. Bundesliga from Highlightly API
 │   │   ├── run.py              # Ingestion runner (rolling window / backfill)
 │   │   ├── engine.py           # List + detail passes, budget-aware
 │   │   ├── api.py              # Highlightly API client (daily-quota steering)

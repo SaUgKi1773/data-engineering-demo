@@ -62,10 +62,10 @@ jobs:
           MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
 
   # ---------------------------------------------------------------------------
-  # Bronze — ingest the Highlightly leagues (La Liga, Liga MX, Süper Lig),
+  # Bronze — ingest the Highlightly leagues (La Liga, Liga MX, Süper Lig, 2. Bundesliga),
   # parallel to the Sportmonks ingest. Rolling last-N-days window, overwriting
   # details inside it so late-arriving stat corrections converge; the free
-  # plan's 100 calls/day covers steady state (~40-65 calls with all three
+  # plan's 100 calls/day covers steady state (~50-70 calls with all four
   # leagues in season). The run stops cleanly if the quota runs out and
   # resumes the next night.
   # ---------------------------------------------------------------------------
