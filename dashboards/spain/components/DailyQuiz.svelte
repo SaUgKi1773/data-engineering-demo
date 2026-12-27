@@ -77,9 +77,11 @@
     save();
   }
 
-  async function copy() {
+  // Phones open their share menu, computers copy the text
+  async function share() {
     const text = `${brand} Quiz ${squares} ${score}/${questions.length}\n${window.location.origin}/daily-quiz`;
     try {
+      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) return await navigator.share({ text });
       await navigator.clipboard.writeText(text);
       copied = true;
       setTimeout(() => (copied = false), 2000);
@@ -185,8 +187,8 @@
         <div class="text-5xl font-bold tracking-tight text-gray-900">{score}<span class="text-gray-300">/{questions.length}</span></div>
         <div class="mt-3 text-2xl tracking-widest">{squares}</div>
         <div class="mt-3 text-sm text-gray-600">{verdict} {streak > 1 ? `${streak} days in a row 🔥` : ''}</div>
-        <button type="button" on:click={copy} class="mt-5 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90" style="background:{accent};">
-          {copied ? 'Copied!' : 'Copy your result'}
+        <button type="button" on:click={share} class="mt-5 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90" style="background:{accent};">
+          {copied ? 'Copied!' : 'Share your result'}
         </button>
         <div class="mt-3 text-xs text-gray-400">Five new questions tomorrow</div>
       </div>
