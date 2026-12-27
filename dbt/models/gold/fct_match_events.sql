@@ -29,7 +29,7 @@ WITH finished_fixtures AS (
     WHERE {{ is_match_finished('f._source', 'f.state_developer_name', 'f.state_name',
                                'fr.fixture_id IS NOT NULL') }}
       -- League matches only; what counts varies by league (see the macro)
-      AND {{ is_league_match('f.league_id', 'sg.type_developer_name') }}
+      AND {{ is_league_match('f.league_id', 'sg.type_developer_name', 'f.round_name') }}
 ),
 participants AS (
     SELECT fixture_id, team_id, location

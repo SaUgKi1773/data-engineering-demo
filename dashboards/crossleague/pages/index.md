@@ -3,7 +3,7 @@ sidebar: never
 hide_toc: true
 title: Cross-League Dashboard
 hide_title: true
-description: Seven top football leagues side by side.
+description: Football leagues side by side.
 ---
 
 <script>
@@ -13,7 +13,7 @@ description: Seven top football leagues side by side.
   // One fixed colour per league, on every chart.
   const LEAGUES = {
     'Bundesliga': '#008300', 'La Liga': '#2a78d6', 'Liga MX': '#eb6834', 'Premier League': '#4a3aa7',
-    'Premiership': '#1baf7a', 'Superliga': '#eda100', 'Süper Lig': '#e87ba4'
+    'Premiership': '#1baf7a', 'Superliga': '#eda100', 'Süper Lig': '#e87ba4', '2. Bundesliga': '#e34948'
   };
   const TWO_DECIMALS = ['goals_per_match', 'yellow_cards_per_match', 'red_cards_per_match'];
 
@@ -248,7 +248,7 @@ limit 10
 </div>
 <div>
 <div class="mt-2 text-xs text-gray-500">By season</div>
-<LineChart data={measure_by_season} x=season y=value series=league_name seriesColors={LEAGUES} yScale=true sort=false markers=true yFmt={TWO_DECIMALS.includes(inputs.measure?.value) ? '0.00' : '0.0'} chartAreaHeight=215 echartsOptions={{ tooltip: { formatter: sortedTooltip(TWO_DECIMALS.includes(inputs.measure?.value) ? 2 : 1) } }} />
+<LineChart data={measure_by_season} x=season y=value series=league_name seriesColors={LEAGUES} yScale=true sort=false markers=true yFmt={TWO_DECIMALS.includes(inputs.measure?.value) ? '0.00' : '0.0'} chartAreaHeight=215 echartsOptions={{ legend: { itemGap: 4, itemWidth: 19, textStyle: { fontSize: 11 } }, tooltip: { formatter: sortedTooltip(TWO_DECIMALS.includes(inputs.measure?.value) ? 2 : 1) } }} />
 </div>
 </div>
 </div>

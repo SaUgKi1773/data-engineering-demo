@@ -15,6 +15,7 @@ WITH played AS (
             WHEN 119924 THEN d.season_spain
             WHEN 8      THEN d.season_england
             WHEN 82     THEN d.season_germany
+            WHEN 68013  THEN d.season_germany_2
         END                    AS season,
         f.match_sk,
         f.goals_scored

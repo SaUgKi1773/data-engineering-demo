@@ -35,7 +35,7 @@ all_fixtures AS (
     LEFT JOIN fixtures_with_result fr
         ON fr.fixture_id = f.id AND fr._source = f._source
     -- League matches only; what counts varies by league (see the macro)
-    WHERE {{ is_league_match('f.league_id', 'sg.type_developer_name') }}
+    WHERE {{ is_league_match('f.league_id', 'sg.type_developer_name', 'f.round_name') }}
 ),
 coaches AS (
     SELECT fixture_id, team_id, coach_id

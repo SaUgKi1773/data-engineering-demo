@@ -6,14 +6,15 @@ WITH matches AS (
     SELECT
         f.match_sk,
         l.league_name,
-        LEFT(CASE l.league_country
-            WHEN 'Denmark'  THEN d.season_denmark
-            WHEN 'Scotland' THEN d.season_scotland
-            WHEN 'England'  THEN d.season_england
-            WHEN 'Germany'  THEN d.season_germany
-            WHEN 'Spain'    THEN d.season_spain
-            WHEN 'Turkey'   THEN d.season_turkey
-            WHEN 'Mexico'   THEN d.season_mexico
+        LEFT(CASE l.league_id
+            WHEN 271    THEN d.season_denmark
+            WHEN 501    THEN d.season_scotland
+            WHEN 8      THEN d.season_england
+            WHEN 82     THEN d.season_germany
+            WHEN 68013  THEN d.season_germany_2
+            WHEN 119924 THEN d.season_spain
+            WHEN 173537 THEN d.season_turkey
+            WHEN 223746 THEN d.season_mexico
         END, 7) AS season,
         MAX(f.goals_scored) FILTER (WHERE ts.team_side = 'Home') AS home_goals,
         MAX(f.goals_scored) FILTER (WHERE ts.team_side = 'Away') AS away_goals,

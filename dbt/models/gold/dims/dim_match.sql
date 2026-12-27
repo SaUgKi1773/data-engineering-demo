@@ -104,7 +104,7 @@ src AS (
     LEFT JOIN name_map                 nm_h ON nm_h.team_id = pp.home_team_id
     LEFT JOIN name_map                 nm_a ON nm_a.team_id = pp.away_team_id
     -- League matches only; what counts varies by league (see the macro)
-    WHERE {{ is_league_match('f.league_id', 'sg.type_developer_name') }}
+    WHERE {{ is_league_match('f.league_id', 'sg.type_developer_name', 'f.round_name') }}
 )
 SELECT
     {% if is_incremental() %}
