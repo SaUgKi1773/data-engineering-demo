@@ -1,29 +1,142 @@
 -- Today's quiz: five questions with four options each.
 -- Grain: one row per question and option.
 --
--- Only the question types are written here. Clubs, players, seasons and answers
--- all come from gold, so the same question can have another answer next month.
---   * Every answer can be found on a page of this site (answer_pages).
+-- HOW TO ADD A QUESTION: copy a line in question_list, change it, done.
+-- To remove a question, delete its line. The columns are:
+--   category   which of the five daily questions it can be
+--   seasons    'any' = every season since 2020/21, 'recent' = this and last season
+--   about      who the answer is: 'player', 'club', 'referee', 'stadium', ...
+--   number     what to rank them by. For players and clubs: any measure of
+--              fct_player_appearances, by its name in gold (a season total for a
+--              player, an average per match for a club). Other numbers are
+--              calculated below, in "The numbers".
+--   best       'most' or 'fewest'
+--   question   without the season and the question mark, they are added
+--   shown      how the number looks after answering: {:.0f} = 12, {:.2f} = 12.34
+--   page       where the visitor can find the answer. Only ask what a page shows.
+--   where_to_look  what to choose on that page, without the season
+--
+-- HOW THE DAY IS MADE
+--   * Every day has one question from each category. On Tuesday all five are about
+--     the last round, made from the Clubs questions and the match questions.
+--   * Every category is a shuffled list that moves on every day, so a question
+--     only comes back when the list is through. The date decides, not chance: a
+--     second build on the same day and data gives the same quiz.
 --   * The right answer is first in the ranking, the wrong ones are the next three.
---   * A tie for first place: the question sits out that day.
---   * A season is only used when every match in it has the data the question needs.
---   * The date picks the questions, so a second build on the same day and data
---     gives the same quiz.
+--     A tie for first place: the question sits out.
 WITH settings AS (
-    SELECT 271 AS league_id, CURRENT_DATE AS today
+    SELECT 271 AS league_id, CURRENT_DATE AS today, ISODOW(CURRENT_DATE) = 2 AS is_round_day
 ),
-matches AS (
+question_list AS (
+    SELECT * FROM (VALUES
+    -- 1. Season highlights
+    ('Season highlights', 'any', 'player', 'goals_scored',    'most',   'Who scored the most goals',                      '{:.0f} goals',           '/player-analytics', 'Top Players, Goals'),
+    ('Season highlights', 'any', 'player', 'assists',         'most',   'Who set up the most goals',                      '{:.0f} assists',         '/player-analytics', 'Top Players, Assists'),
+    ('Season highlights', 'any', 'club',   'points',          'most',   'Which club won the most points',                 '{:.0f} points',          '/standings',        'Points by Team'),
+    ('Season highlights', 'any', 'club',   'wins',            'most',   'Which club won the most matches',                '{:.0f} wins',            '/standings',        'Wins, Draws & Losses by Team'),
+    ('Season highlights', 'any', 'club',   'losses',          'most',   'Which club lost the most matches',               '{:.0f} defeats',         '/standings',        'Wins, Draws & Losses by Team'),
+    ('Season highlights', 'any', 'club',   'goal_difference', 'most',   'Which club had the best goal difference',        '{:+.0f}',                '/standings',        'column GD'),
+    ('Season highlights', 'any', 'club',   'goals_scored',    'most',   'Which club scored the most goals per match',     '{:.2f} per match',       '/league-analytics', 'Attacking, Goals per Match'),
+    ('Season highlights', 'any', 'club',   'goals_against',   'fewest', 'Which club conceded the fewest goals per match', '{:.2f} per match',       '/league-analytics', 'Defending, Goals Conceded per Match'),
+    ('Season highlights', 'any', 'club',   'clean_sheet_pct', 'most',   'Which club kept a clean sheet most often',       '{:.0f}% of matches',     '/league-analytics', 'Winning, Clean Sheet %'),
+    ('Season highlights', 'any', 'transfer player', 'signing_fee', 'most', 'Who was the most expensive signing',          '€{:.1f}m',               '/transfer-intelligence', 'Transfer Ledger'),
+    ('Season highlights', 'any', 'transfer player', 'sale_fee',    'most', 'Who was the most expensive sale',             '€{:.1f}m',               '/transfer-intelligence', 'Transfer Ledger, Outgoing'),
+    ('Season highlights', 'any', 'transfer club',   'spent',       'most', 'Which club spent the most on transfers',      '€{:.0f}m',               '/transfer-intelligence', 'Transfer Volume by Team'),
+    ('Season highlights', 'any', 'transfer club',   'received',    'most', 'Which club received the most for players',    '€{:.0f}m',               '/transfer-intelligence', 'Transfer Volume by Team'),
+
+    -- 2. Clubs. These are also the questions about the last round on Tuesday.
+    ('Clubs', 'recent', 'club', 'possession',             'most', 'Which club had the most possession',                       '{:.1f}%',          '/league-analytics', 'Possession & Control, Average Possession %'),
+    ('Clubs', 'recent', 'club', 'pass_pct',               'most', 'Which club had the best pass accuracy',                    '{:.1f}%',          '/league-analytics', 'Possession & Control, Pass Accuracy %'),
+    ('Clubs', 'recent', 'club', 'dribble_pct',            'most', 'Which club completed the largest share of its dribbles',   '{:.1f}%',          '/league-analytics', 'Possession & Control, Dribble Success %'),
+    ('Clubs', 'recent', 'club', 'shots_on_target',        'most', 'Which club had the most shots on goal per match',          '{:.2f} per match', '/league-analytics', 'Attacking, Shots on Goal per Match'),
+    ('Clubs', 'recent', 'club', 'shot_accuracy_pct',      'most', 'Which club was the most accurate with its shots',          '{:.1f}% on goal',  '/league-analytics', 'Attacking, Shot Accuracy %'),
+    ('Clubs', 'recent', 'club', 'corners',                'most', 'Which club won the most corners per match',                '{:.2f} per match', '/league-analytics', 'Attacking, Corners per Match'),
+    ('Clubs', 'recent', 'club', 'chances_created',        'most', 'Which club created the most chances per match',            '{:.2f} per match', '/league-analytics', 'Creativity, Chances Created per Match'),
+    ('Clubs', 'recent', 'club', 'big_chances_created',    'most', 'Which club created the most big chances per match',        '{:.2f} per match', '/league-analytics', 'Creativity, Big Chances Created per Match'),
+    ('Clubs', 'recent', 'club', 'key_passes',             'most', 'Which club played the most key passes per match',          '{:.2f} per match', '/league-analytics', 'Creativity, Key Passes per Match'),
+    ('Clubs', 'recent', 'club', 'cross_pct',              'most', 'Which club was the most accurate with its crosses',        '{:.1f}%',          '/league-analytics', 'Creativity, Cross Accuracy %'),
+    ('Clubs', 'recent', 'club', 'passes_final_third',     'most', 'Which club played the most passes into the final third per match', '{:.2f} per match', '/league-analytics', 'Creativity, Passes into Final Third per Match'),
+    ('Clubs', 'recent', 'club', 'tackle_pct',             'most', 'Which club won the largest share of its tackles',          '{:.1f}%',          '/league-analytics', 'Defending, Tackle Success %'),
+    ('Clubs', 'recent', 'club', 'balls_recovered',        'most', 'Which club won the ball back most often per match',        '{:.2f} per match', '/league-analytics', 'Defending, Balls Recovered per Match'),
+    ('Clubs', 'recent', 'club', 'times_dribbled_past',    'most', 'Which club was dribbled past most often per match',        '{:.2f} per match', '/league-analytics', 'Defending, Times Dribbled Past per Match'),
+    ('Clubs', 'recent', 'club', 'errors_leading_to_goal', 'most', 'Which club made the most errors leading to a goal per match', '{:.2f} per match', '/league-analytics', 'Defending, Errors Leading to Goal per Match'),
+    ('Clubs', 'recent', 'club', 'duel_pct',               'most', 'Which club won the largest share of its duels',            '{:.1f}%',          '/league-analytics', 'Physicality, Duel Win %'),
+    ('Clubs', 'recent', 'club', 'aerial_pct',             'most', 'Which club won the largest share of its aerial duels',     '{:.1f}%',          '/league-analytics', 'Physicality, Aerial Success %'),
+    ('Clubs', 'recent', 'club', 'fouls_drawn',            'most', 'Which club was fouled most often per match',               '{:.2f} per match', '/league-analytics', 'Physicality, Fouls Drawn per Match'),
+
+    -- 3. Hidden chart: the club or player behind the bars
+    ('Hidden chart', 'recent', 'chart', 'results',      'most', 'Which club had these results',            '', '/team-analytics',   'the club, Match Log'),
+    ('Hidden chart', 'recent', 'chart', 'minutes',      'most', 'Which club scored its goals like this',   '', '/team-analytics',   'the club, When Goals Happen'),
+    ('Hidden chart', 'recent', 'chart', 'scorer',       'most', 'Which player scored these goals',         '', '/player-analytics', 'the player, Performance Timeline'),
+
+    -- 4. Players
+    ('Players', 'recent', 'player', 'shots_total',            'most', 'Who had the most shots',                          '{:.0f} shots',               '/player-analytics', 'Top Players, Total Shots'),
+    ('Players', 'recent', 'player', 'shots_on_target',        'most', 'Who had the most shots on target',                '{:.0f} shots on target',     '/player-analytics', 'Top Players, Shots on Target'),
+    ('Players', 'recent', 'player', 'big_chances_created',    'most', 'Who created the most big chances',                '{:.0f} big chances',         '/player-analytics', 'Top Players, Big Chances Created'),
+    ('Players', 'recent', 'player', 'big_chances_missed',     'most', 'Who missed the most big chances',                 '{:.0f} big chances missed',  '/player-analytics', 'Top Players, Big Chances Missed'),
+    ('Players', 'recent', 'player', 'key_passes',             'most', 'Who played the most key passes',                  '{:.0f} key passes',          '/player-analytics', 'Top Players, Key Passes'),
+    ('Players', 'recent', 'player', 'crosses_accurate',       'most', 'Who played the most accurate crosses',            '{:.0f} accurate crosses',    '/player-analytics', 'Top Players, Crosses Accurate'),
+    ('Players', 'recent', 'player', 'passes_final_third',     'most', 'Who played the most passes into the final third', '{:.0f} passes',              '/player-analytics', 'Top Players, Passes Final Third'),
+    ('Players', 'recent', 'player', 'dribbles_completed',     'most', 'Who completed the most dribbles',                 '{:.0f} dribbles',            '/player-analytics', 'Top Players, Dribbles Completed'),
+    ('Players', 'recent', 'player', 'fouls_drawn',            'most', 'Who was fouled most often',                       '{:.0f} times',               '/player-analytics', 'Top Players, Fouls Drawn'),
+    ('Players', 'recent', 'player', 'offsides',               'most', 'Who was caught offside most often',               '{:.0f} times',               '/player-analytics', 'Top Players, Offsides'),
+    ('Players', 'recent', 'player', 'woodwork_hits',          'most', 'Who hit the post or the bar most often',          '{:.0f} times',               '/player-analytics', 'Top Players, Woodwork Hits'),
+    ('Players', 'recent', 'player', 'penalty_scored',         'most', 'Who scored the most penalties',                   '{:.0f} penalties',           '/player-analytics', 'Top Players, Penalty Scored'),
+    ('Players', 'recent', 'player', 'tackles',                'most', 'Who made the most tackles',                       '{:.0f} tackles',             '/player-analytics', 'Top Players, Tackles'),
+    ('Players', 'recent', 'player', 'interceptions',          'most', 'Who made the most interceptions',                 '{:.0f} interceptions',       '/player-analytics', 'Top Players, Interceptions'),
+    ('Players', 'recent', 'player', 'blocks',                 'most', 'Who made the most blocks',                        '{:.0f} blocks',              '/player-analytics', 'Top Players, Blocks'),
+    ('Players', 'recent', 'player', 'clearances',             'most', 'Who made the most clearances',                    '{:.0f} clearances',          '/player-analytics', 'Top Players, Clearances'),
+    ('Players', 'recent', 'player', 'balls_recovered',        'most', 'Who won the ball back most often',                '{:.0f} times',               '/player-analytics', 'Top Players, Balls Recovered'),
+    ('Players', 'recent', 'player', 'duels_won',              'most', 'Who won the most duels',                          '{:.0f} duels',               '/player-analytics', 'Top Players, Duels Won'),
+    ('Players', 'recent', 'player', 'aerials_won',            'most', 'Who won the most aerial duels',                   '{:.0f} aerial duels',        '/player-analytics', 'Top Players, Aerials Won'),
+    ('Players', 'recent', 'player', 'saves',                  'most', 'Which goalkeeper made the most saves',            '{:.0f} saves',               '/player-analytics', 'Top Players, Saves'),
+    ('Players', 'recent', 'player', 'penalty_saved',          'most', 'Which goalkeeper saved the most penalties',       '{:.0f} penalties',           '/player-analytics', 'Top Players, Penalty Saved'),
+    ('Players', 'recent', 'player', 'high_ball_claims',       'most', 'Which goalkeeper caught the most high balls',     '{:.0f} high balls',          '/player-analytics', 'Top Players, High Ball Claims'),
+    ('Players', 'recent', 'player', 'goalkeeper_punches',     'most', 'Which goalkeeper punched the ball away most often', '{:.0f} times',             '/player-analytics', 'Top Players, GK Punches'),
+    ('Players', 'recent', 'player', 'yellow_cards',           'most', 'Who collected the most yellow cards',             '{:.0f} yellow cards',        '/player-analytics', 'Top Players, Yellow Cards'),
+    ('Players', 'recent', 'player', 'fouls_committed',        'most', 'Who committed the most fouls',                    '{:.0f} fouls',               '/player-analytics', 'Top Players, Fouls Committed'),
+    ('Players', 'recent', 'player', 'errors_leading_to_goal', 'most', 'Who made the most errors leading to a goal',      '{:.0f} errors',              '/player-analytics', 'Top Players, Errors Leading to Goal'),
+    ('Players', 'recent', 'player', 'times_dribbled_past',    'most', 'Who was dribbled past most often',                '{:.0f} times',               '/player-analytics', 'Top Players, Times Dribbled Past'),
+    ('Players', 'recent', 'player', 'dispossessed',           'most', 'Who had the ball taken away most often',          '{:.0f} times',               '/player-analytics', 'Top Players, Dispossessed'),
+    ('Players', 'recent', 'player', 'average_rating',         'most', 'Who had the best average rating',                 'rating {:.2f}',              '/player-analytics', 'Top Players, Avg Rating'),
+
+    -- 5. Around the game. {subject} is a club, or a match on this day.
+    ('Around the game', 'recent', 'referee', 'matches',          'most', 'Which referee took charge of the most matches',           '{:.0f} matches',      '/referee-analytics', 'Season Leaderboard, Games'),
+    ('Around the game', 'recent', 'referee', 'yellow_cards',     'most', 'Which referee showed the most yellow cards',              '{:.0f} yellow cards', '/referee-analytics', 'Season Leaderboard, YC'),
+    ('Around the game', 'recent', 'referee', 'red_cards',        'most', 'Which referee showed the most red cards',                 '{:.0f} red cards',    '/referee-analytics', 'Season Leaderboard, RC'),
+    ('Around the game', 'recent', 'referee', 'var_reviews',      'most', 'Which referee had the most VAR reviews',                  '{:.0f} reviews',      '/referee-analytics', 'Season Leaderboard, VAR Reviews'),
+    ('Around the game', 'recent', 'referee', 'goals_disallowed', 'most', 'Which referee had the most goals disallowed by VAR',      '{:.0f} goals',        '/referee-analytics', 'Season Leaderboard, Goals Disallowed'),
+    ('Around the game', 'recent', 'stadium', 'home_win_pct',     'most', 'At which stadium did the home side win most often',       '{:.0f}% home wins',   '/stadium-analytics', 'Full Fortress Ranking, Win %'),
+    ('Around the game', 'recent', 'stadium', 'draws',            'most', 'Which stadium saw the most draws',                        '{:.0f} draws',        '/stadium-analytics', 'Full Fortress Ranking, D'),
+    ('Around the game', 'recent', 'stadium', 'home_losses',      'most', 'At which stadium did the home side lose the most matches', '{:.0f} defeats',     '/stadium-analytics', 'Full Fortress Ranking, L'),
+    ('Around the game', 'recent', 'stadium', 'capacity',         'most', 'Which stadium had the most seats',                        '{:,.0f} seats',       '/stadium-analytics', 'Full Fortress Ranking, Capacity'),
+    ('Around the game', 'recent', 'club player', 'goals_scored', 'most', 'Who scored the most goals for {subject}',                 '{:.0f} goals',        '/player-analytics',  'the club, Top Players, Goals'),
+    ('Around the game', 'recent', 'club signing', 'signing_fee', 'most', 'Who was the most expensive signing of {subject}',         '€{:.1f}m',            '/transfer-intelligence', 'the club, Transfer Ledger'),
+    ('Around the game', 'recent', 'this day', 'score',           'most', '{subject} What was the score',                            '',                    '/match-analysis',    ''),
+    ('Around the game', 'recent', 'this day', 'first_goal',      'most', '{subject} Who scored the first goal',                     '',                    '/match-analysis',    ''),
+    ('Around the game', 'recent', 'this day', 'rating',          'most', '{subject} Who got the best rating',                       'rating {:.2f}',       '/match-analysis',    ''),
+
+    -- Only on Tuesday, together with the Clubs questions
+    ('Last round', 'recent', 'match', 'goals',               'most', 'Which match had the most goals',       '{:.0f} goals',       '/match-results', 'Goals'),
+    ('Last round', 'recent', 'match', 'big_chances_created', 'most', 'Which match had the most big chances', '{:.0f} big chances', '/match-results', 'Big Chances')
+    ) t(category, seasons, about, number, best, question, shown, page, where_to_look)
+),
+
+-- ── The matches ─────────────────────────────────────────────────────────────
+played AS (
     SELECT
-        f.match_sk, m.match_id, d.date, m.match_name, st.stadium_name AS stadium, rf.referee_common_name AS referee,
-        d.season_denmark                             AS season,
-        m.match_round_number                         AS round,
-        t.team_name                                  AS club,
-        o.opponent_team_name                         AS opponent,
-        ts.team_side                                 AS side,
-        r.match_result                               AS result,
-        f.stadium_sk > 0                             AS has_stadium,
-        f.referee_sk > 0                             AS has_referee,
-        f.team_sk, f.goals_scored, f.goals_conceded, f.yellow_cards, f.red_cards, f.corner_kicks, f.ball_possession_pct
+        f.match_sk, f.team_sk, m.match_id, d.date, m.match_name,
+        d.season_denmark        AS season,
+        m.match_round_number    AS round,
+        t.team_name             AS club,
+        o.opponent_team_name    AS opponent,
+        ts.team_side            AS side,
+        r.match_result          AS result,
+        rf.referee_common_name  AS referee,
+        st.stadium_name         AS stadium,
+        st.stadium_capacity     AS capacity,
+        f.referee_sk, f.stadium_sk, f.points_earned, f.goals_scored AS goals_for, f.goals_conceded AS goals_against,
+        f.yellow_cards AS club_yellow_cards, f.red_cards AS club_red_cards, f.corner_kicks, f.ball_possession_pct
     FROM superligaen.gold.fct_team_matches       f
     JOIN superligaen.gold.dim_league        l  ON l.league_sk         = f.league_sk
     JOIN superligaen.gold.dim_date          d  ON d.date_sk           = f.date_sk
@@ -34,19 +147,40 @@ matches AS (
     JOIN superligaen.gold.dim_match_result  r  ON r.match_result_sk   = f.match_result_sk
     JOIN superligaen.gold.dim_stadium       st ON st.stadium_sk       = f.stadium_sk
     JOIN superligaen.gold.dim_referee       rf ON rf.referee_sk       = f.referee_sk
-    WHERE l.league_id = (SELECT league_id FROM settings)
+    CROSS JOIN settings s
+    WHERE l.league_id = s.league_id
       AND m.match_type = 'Regular League'
+      AND r.match_result IN ('Win', 'Draw', 'Loss')
       AND d.season_denmark >= '2020/21'
+      AND d.date < s.today
 ),
-played AS (
-    SELECT * FROM matches
-    WHERE result IN ('Win', 'Draw', 'Loss') AND date < (SELECT today FROM settings)
+-- The latest round that at least half of the clubs have played
+last_round AS (
+    SELECT season, round
+    FROM played
+    WHERE season = (SELECT MAX(season) FROM played)
+    GROUP BY season, round
+    HAVING COUNT(DISTINCT team_sk) * 2 >= (SELECT COUNT(DISTINCT team_sk) FROM played WHERE season = (SELECT MAX(season) FROM played))
+    ORDER BY round DESC
+    LIMIT 1
+),
+-- Every measure of a player in a match, by its name in gold
+measures AS (
+    SELECT * EXCLUDE (date_sk, time_sk, opponent_team_sk, league_sk, stadium_sk, referee_sk, coach_sk, formation_sk,
+                      position_sk, team_side_sk, match_result_sk, appearance_type_sk)
+    FROM superligaen.gold.fct_player_appearances
+    WHERE match_sk IN (SELECT match_sk FROM played)
+),
+lineups AS (
+    SELECT p.season, p.date, p.club, p.match_id, pl.player_name AS player, a.*
+    FROM measures a
+    JOIN superligaen.gold.dim_player pl ON pl.player_sk = a.player_sk
+    JOIN played                      p  ON p.match_sk = a.match_sk AND p.team_sk = a.team_sk
 ),
 events AS (
-    SELECT p.*, e.player_sk, pl.player_name AS player, pl.player_id IS NOT NULL AS has_player,
+    SELECT p.season, p.match_sk, p.match_id, p.club, p.referee, e.player_sk, pl.player_id IS NOT NULL AS has_player,
            mm.minute_bucket, mm.minute_bucket_sort, mm.minute_of_match, mm.stoppage_offset, et.event_group,
            et.event_type_name = 'Own Goal' OR et.event_sub_type_name = 'Own Goal' AS is_own_goal,
-           et.event_type_name = 'Penalty'  OR et.event_sub_type_name = 'Penalty'  AS is_penalty,
            LOWER(et.event_sub_type_name) = 'goal disallowed'                      AS is_goal_disallowed
     FROM superligaen.gold.fct_match_events          e
     JOIN superligaen.gold.dim_match_event_type et ON et.match_event_type_sk = e.match_event_type_sk
@@ -58,499 +192,278 @@ events AS (
 goals AS (
     SELECT * FROM events WHERE event_group = 'Goal'
 ),
-lineups AS (
-    SELECT p.season, p.round, p.date, p.club, p.match_id, pl.player_name AS player, a.*
-    FROM superligaen.gold.fct_player_appearances a
-    JOIN superligaen.gold.dim_player pl ON pl.player_sk = a.player_sk
-    JOIN played                      p  ON p.match_sk = a.match_sk AND p.team_sk = a.team_sk
-),
 
--- ── Which seasons have complete data ────────────────────────────────────────
-seasons AS (
-    SELECT
-        m.season,
-        m.season = MAX(m.season) OVER ()          AS is_current,
-        CASE WHEN m.season = MAX(m.season) OVER () THEN 'this season' ELSE 'in ' || m.season END AS when_text,
-        BOOL_AND(m.goals = COALESCE(g.goals, 0))  AS goals_ok,
-        SUM(COALESCE(g.penalties, 0)) = SUM(COALESCE(a.penalties, 0)) AS penalties_ok,
-        BOOL_AND(COALESCE(m.corners, 0) > 0)      AS stats_ok,
-        BOOL_AND(m.has_referee)                   AS referee_ok,
-        BOOL_AND(m.has_stadium)                   AS stadium_ok,
-        BOOL_AND(a.match_sk IS NOT NULL)          AS lineup_ok
-    FROM (
-        SELECT season, match_sk, SUM(goals_scored) AS goals, SUM(corner_kicks) AS corners,
-               BOOL_AND(has_referee) AS has_referee, BOOL_AND(has_stadium) AS has_stadium
-        FROM played GROUP BY 1, 2
-    ) m
-    LEFT JOIN (SELECT match_sk, COUNT(*) AS goals, COUNT(*) FILTER (WHERE is_penalty) AS penalties
-               FROM goals GROUP BY 1) g ON g.match_sk = m.match_sk
-    LEFT JOIN (SELECT match_sk, SUM(penalty_scored) AS penalties
-               FROM lineups GROUP BY 1) a ON a.match_sk = m.match_sk
-    GROUP BY m.season
+-- ── The numbers ─────────────────────────────────────────────────────────────
+-- One row per period and club, player, ... Every column can be used in question_list.
+periods AS (
+    SELECT season AS period, 'season' AS kind, DENSE_RANK() OVER (ORDER BY season DESC) <= 2 AS is_recent, 'season ' || season AS label,
+           CASE WHEN season = MAX(season) OVER () THEN ' this season' ELSE ' in ' || season END AS when_text
+    FROM (SELECT DISTINCT season FROM played)
+    UNION ALL
+    SELECT year::VARCHAR, 'year', year >= YEAR(today) - 1, 'year ' || year, CASE WHEN year = YEAR(today) THEN ' this year' ELSE ' in ' || year END
+    FROM settings, (SELECT UNNEST(RANGE(2021, YEAR(today) + 1)) AS year FROM settings)
+    UNION ALL
+    SELECT 'round ' || round, 'round', TRUE, 'round ' || round, ' in round ' || round FROM last_round
+    UNION ALL
+    SELECT 'today', 'day', TRUE, '', ''
 ),
-last_round AS (
-    SELECT season, round FROM played ORDER BY date DESC, round DESC LIMIT 1
+club_games AS (
+    SELECT season AS period, * FROM played
+    UNION ALL
+    SELECT 'round ' || round, * FROM played WHERE (season, round) IN (SELECT (season, round) FROM last_round)
 ),
-
--- ── The numbers behind the questions ────────────────────────────────────────
-club_matches AS (
-    SELECT p.*, l.* EXCLUDE (match_sk, team_sk)
-    FROM played p
-    LEFT JOIN (
-        SELECT match_sk, team_sk,
-               SUM(shots_on_target) AS shots_on_target, SUM(key_passes) AS key_passes, SUM(big_chances_created) AS big_chances,
-               SUM(passes_final_third) AS final_third_passes, SUM(fouls_drawn) AS fouls_drawn, SUM(fouls_committed) AS fouls,
-               SUM(passes_accurate) AS passes_accurate, SUM(passes_total) AS passes_total,
-               SUM(tackles_won) AS tackles_won, SUM(tackles) AS tackles,
-               SUM(duels_won) AS duels_won, SUM(duels_total) AS duels_total,
-               SUM(aerials_won) AS aerials_won, SUM(aerials_won) + SUM(aerials_lost) AS aerials_total,
-               SUM(dribbles_completed) AS dribbles_completed, SUM(dribbles_attempts) AS dribbles_attempts
-        FROM lineups GROUP BY 1, 2
-    ) l ON l.match_sk = p.match_sk AND l.team_sk = p.team_sk
+club_results AS (
+    SELECT period, club AS name,
+           SUM(points_earned)                                           AS points,
+           COUNT(*) FILTER (WHERE result = 'Win')                       AS wins,
+           COUNT(*) FILTER (WHERE result = 'Loss')                      AS losses,
+           SUM(goals_for - goals_against)                               AS goal_difference,
+           AVG(goals_for)                                               AS goals_scored,
+           AVG(goals_against)                                           AS goals_against,
+           AVG(corner_kicks)                                            AS corners,
+           AVG(ball_possession_pct)                                     AS possession,
+           100.0 * COUNT(*) FILTER (WHERE goals_against = 0) / COUNT(*) AS clean_sheet_pct
+    FROM club_games
+    GROUP BY 1, 2
 ),
-clubs AS (
-    SELECT
-        s.season AS scope, s.is_current, s.when_text, s.stats_ok, s.lineup_ok, c.club,
-        COUNT(*)                                                 AS matches,
-        COUNT(*) FILTER (WHERE result = 'Win')                   AS wins,
-        COUNT(*) FILTER (WHERE result = 'Draw')                  AS draws,
-        COUNT(*) FILTER (WHERE result = 'Loss')                  AS losses,
-        SUM(goals_scored)                                        AS goals_for,
-        SUM(goals_conceded)                                      AS goals_against,
-        100.0 * COUNT(*) FILTER (WHERE goals_conceded = 0) / COUNT(*) AS clean_sheet_pct,
-        SUM(corner_kicks) / COUNT(*)::DOUBLE                     AS corners,
-        AVG(ball_possession_pct)                                 AS possession,
-        SUM(shots_on_target) / COUNT(*)::DOUBLE                  AS shots_on_target,
-        SUM(key_passes) / COUNT(*)::DOUBLE                       AS key_passes,
-        SUM(big_chances) / COUNT(*)::DOUBLE                      AS big_chances,
-        SUM(final_third_passes) / COUNT(*)::DOUBLE               AS final_third_passes,
-        SUM(fouls_drawn) / COUNT(*)::DOUBLE                      AS fouls_drawn,
-        100.0 * SUM(passes_accurate) / SUM(passes_total)         AS pass_pct,
-        100.0 * SUM(tackles_won) / SUM(tackles)                  AS tackle_pct,
-        100.0 * SUM(duels_won) / SUM(duels_total)                AS duel_pct,
-        100.0 * SUM(aerials_won) / SUM(aerials_total)            AS aerial_pct,
-        100.0 * SUM(dribbles_completed) / SUM(dribbles_attempts) AS dribble_pct
-    FROM club_matches c JOIN seasons s USING (season)
-    GROUP BY ALL
+club_measures AS (
+    SELECT g.period, g.club AS name,
+           SUM(COLUMNS(m.* EXCLUDE (match_sk, team_sk, player_sk, rating, goals_scored, goals_conceded))) / COUNT(DISTINCT g.match_sk),
+           100.0 * SUM(m.shots_on_target)    / NULLIF(SUM(m.shots_total), 0)       AS shot_accuracy_pct,
+           100.0 * SUM(m.crosses_accurate)   / NULLIF(SUM(m.crosses_total), 0)     AS cross_pct,
+           100.0 * SUM(m.passes_accurate)    / NULLIF(SUM(m.passes_total), 0)      AS pass_pct,
+           100.0 * SUM(m.dribbles_completed) / NULLIF(SUM(m.dribbles_attempts), 0) AS dribble_pct,
+           100.0 * SUM(m.tackles_won)        / NULLIF(SUM(m.tackles), 0)           AS tackle_pct,
+           100.0 * SUM(m.duels_won)          / NULLIF(SUM(m.duels_total), 0)       AS duel_pct,
+           100.0 * SUM(m.aerials_won)        / NULLIF(SUM(m.aerials_won) + SUM(m.aerials_lost), 0) AS aerial_pct
+    FROM club_games g JOIN measures m ON m.match_sk = g.match_sk AND m.team_sk = g.team_sk
+    GROUP BY 1, 2
 ),
 players AS (
-    SELECT
-        s.season AS scope, s.is_current, s.when_text, s.penalties_ok, l.player,
-        SUM(goals_scored) AS goals, SUM(assists) AS assists, SUM(shots_on_target) AS shots_on_target,
-        SUM(key_passes) AS key_passes, SUM(big_chances_created) AS big_chances, SUM(saves) AS saves,
-        SUM(interceptions) AS interceptions, SUM(yellow_cards) AS yellow_cards, SUM(penalty_scored) AS penalties,
-        SUM(woodwork_hits) AS woodwork, SUM(own_goals) AS own_goals, SUM(offsides) AS offsides,
-        SUM(dispossessed) AS dispossessed, SUM(times_dribbled_past) AS dribbled_past, SUM(fouls_committed) AS fouls,
-        SUM(errors_leading_to_goal) AS errors, SUM(big_chances_missed) AS chances_missed, SUM(goalkeeper_punches) AS punches
-    FROM lineups l JOIN seasons s USING (season)
-    WHERE s.lineup_ok
-    GROUP BY s.season, s.is_current, s.when_text, s.penalties_ok, l.player_sk, l.player
+    -- at least 90 minutes, like Top Players on the page
+    SELECT p.season AS period, pl.player_name AS name, m.player_sk,
+           SUM(COLUMNS(m.* EXCLUDE (match_sk, team_sk, player_sk, rating))),
+           ROUND(AVG(m.rating), 2) AS average_rating
+    FROM measures m
+    JOIN played                      p  ON p.match_sk = m.match_sk AND p.team_sk = m.team_sk
+    JOIN superligaen.gold.dim_player pl ON pl.player_sk = m.player_sk
+    GROUP BY 1, 2, 3
+    HAVING SUM(m.minutes_played) >= 90
 ),
 referees AS (
-    SELECT
-        s.season AS scope, s.is_current, s.when_text, s.goals_ok, c.referee,
-        COUNT(DISTINCT c.match_sk) AS matches, SUM(c.yellow_cards) AS yellow_cards, SUM(c.red_cards) AS red_cards,
-        SUM(c.fouls) AS fouls, MAX(v.reviews) AS var_reviews, MAX(v.disallowed) AS goals_disallowed
-    FROM club_matches c JOIN seasons s USING (season)
+    SELECT p.season AS period, p.referee AS name,
+           COUNT(DISTINCT p.match_sk) AS matches, SUM(club_yellow_cards) AS yellow_cards, SUM(club_red_cards) AS red_cards,
+           ANY_VALUE(v.reviews) AS var_reviews, ANY_VALUE(v.disallowed) AS goals_disallowed
+    FROM played p
     LEFT JOIN (SELECT season, referee, COUNT(*) AS reviews, COUNT(*) FILTER (WHERE is_goal_disallowed) AS disallowed
-               FROM events WHERE event_group = 'VAR' GROUP BY 1, 2) v ON v.season = c.season AND v.referee = c.referee
-    WHERE s.referee_ok AND s.stats_ok AND s.lineup_ok
-    GROUP BY s.season, s.is_current, s.when_text, s.goals_ok, c.referee
+               FROM events WHERE event_group = 'VAR' GROUP BY 1, 2) v ON v.season = p.season AND v.referee = p.referee
+    WHERE p.referee_sk > 0
+    GROUP BY 1, 2
 ),
 stadiums AS (
-    SELECT s.season AS scope, s.is_current, s.when_text, p.stadium, COUNT(*) AS matches,
-           COUNT(*) FILTER (WHERE result = 'Loss') AS away_wins,
+    SELECT season AS period, stadium AS name, MAX(capacity) AS capacity,
            COUNT(*) FILTER (WHERE result = 'Draw') AS draws,
-           100.0 * COUNT(*) FILTER (WHERE result = 'Win') / COUNT(*) AS home_win_pct,
-           SUM(goals_scored) / COUNT(*)::DOUBLE    AS home_goals
-    FROM played p JOIN seasons s USING (season)
-    WHERE s.stadium_ok AND p.side = 'Home'
-    GROUP BY ALL
+           COUNT(*) FILTER (WHERE result = 'Loss') AS home_losses,
+           -- a ground with one or two matches is not a fortress
+           CASE WHEN COUNT(*) >= 5 THEN 100.0 * COUNT(*) FILTER (WHERE result = 'Win') / COUNT(*) END AS home_win_pct
+    FROM played
+    WHERE side = 'Home' AND stadium_sk > 0
+    GROUP BY 1, 2
 ),
 transfers AS (
     -- Deals of a club count for the years in which it played in this league
-    SELECT d.year::VARCHAR AS scope, d.year = YEAR(today) AS is_current, t.team_name AS club, p.player_name AS player,
-           tt.transfer_direction AS direction, f.transfer_fee_eur / 1e6 AS fee_m
+    SELECT d.year::VARCHAR AS period, t.team_name AS club, p.player_name AS player,
+           tt.transfer_direction AS direction, f.transfer_fee_eur / 1e6 AS fee
     FROM superligaen.gold.fct_team_transfers    f
     JOIN superligaen.gold.dim_date          d  ON d.date_sk           = f.date_sk
     JOIN superligaen.gold.dim_team          t  ON t.team_sk           = f.team_sk
     JOIN superligaen.gold.dim_player        p  ON p.player_sk         = f.player_sk
     JOIN superligaen.gold.dim_transfer_type tt ON tt.transfer_type_sk = f.transfer_type_sk
     CROSS JOIN settings
-    WHERE d.year >= 2021 AND d.date < today
-      AND EXISTS (SELECT 1 FROM matches m WHERE m.team_sk = f.team_sk AND YEAR(m.date) = d.year)
+    WHERE d.year >= 2021 AND d.date < today AND f.transfer_fee_eur > 0
+      AND EXISTS (SELECT 1 FROM played m WHERE m.team_sk = f.team_sk AND YEAR(m.date) = d.year)
 ),
 -- Matches played on this day in earlier years
 this_day AS (
-    SELECT p.*, 'On this day in ' || YEAR(p.date) || ', ' || p.club || ' played ' || p.opponent || ' at home. ' AS intro
-    FROM played p JOIN seasons s USING (season), settings
-    WHERE p.side = 'Home' AND MONTH(p.date) = MONTH(today) AND DAY(p.date) = DAY(today) AND s.goals_ok AND s.lineup_ok
+    SELECT p.*, 'On this day in ' || YEAR(p.date) || ', ' || p.club || ' played ' || p.opponent || ' at home.' AS intro,
+           goals_for || '-' || goals_against AS score
+    FROM played p, settings
+    WHERE p.side = 'Home' AND MONTH(p.date) = MONTH(today) AND DAY(p.date) = DAY(today)
 ),
-
--- ── Question types ──────────────────────────────────────────────────────────
--- value ranks the options, detail is what the visitor sees after answering.
-candidates AS (
-    SELECT v.question_type, v.theme, c.scope, c.is_current AS is_fresh, v.question || ' ' || c.when_text || '?' AS question,
-           c.club AS entity, v.value::DOUBLE AS value, v.detail, NULL::VARCHAR AS chart, NULL::VARCHAR AS chart_labels
-    FROM clubs c, LATERAL (VALUES
-        ('club_wins',         'clubs', 'Which club won the most matches',                         wins,            wins || ' wins'),
-        ('club_draws',        'clubs', 'Which club drew the most matches',                        draws,           draws || ' draws'),
-        ('club_losses',       'clubs', 'Which club lost the most matches',                        losses,          losses || ' defeats'),
-        ('club_goals',        'clubs', 'Which club scored the most goals per match',              goals_for / matches::DOUBLE,      FORMAT('{:.2f} per match', goals_for / matches::DOUBLE)),
-        ('club_defence',      'clubs', 'Which club conceded the fewest goals per match',          -goals_against / matches::DOUBLE, FORMAT('{:.2f} per match', goals_against / matches::DOUBLE)),
-        ('club_clean_sheets', 'clubs', 'Which club kept a clean sheet most often',                clean_sheet_pct, FORMAT('{:.0f}% of matches', clean_sheet_pct)),
-        ('style_corners',     'playing style', 'Which club won the most corners per match',        CASE WHEN stats_ok THEN corners END,             FORMAT('{:.2f} per match', corners)),
-        ('style_possession',  'playing style', 'Which club had the most possession',               CASE WHEN stats_ok THEN possession END,          FORMAT('{:.1f}%', possession)),
-        ('style_shots',       'playing style', 'Which club had the most shots on goal per match',  CASE WHEN lineup_ok THEN shots_on_target END,    FORMAT('{:.2f} per match', shots_on_target)),
-        ('style_key_passes',  'playing style', 'Which club played the most key passes per match',  CASE WHEN lineup_ok THEN key_passes END,         FORMAT('{:.2f} per match', key_passes)),
-        ('style_chances',     'playing style', 'Which club created the most big chances per match', CASE WHEN lineup_ok THEN big_chances END,       FORMAT('{:.2f} per match', big_chances)),
-        ('style_final_third', 'playing style', 'Which club played the most passes into the final third per match', CASE WHEN lineup_ok THEN final_third_passes END, FORMAT('{:.1f} per match', final_third_passes)),
-        ('style_fouls_drawn', 'playing style', 'Which club was fouled most often per match',       CASE WHEN lineup_ok THEN fouls_drawn END,        FORMAT('{:.2f} per match', fouls_drawn)),
-        ('style_passing',     'playing style', 'Which club had the best pass accuracy',            CASE WHEN lineup_ok THEN pass_pct END,           FORMAT('{:.1f}%', pass_pct)),
-        ('style_tackling',    'playing style', 'Which club won the largest share of its tackles',  CASE WHEN lineup_ok THEN tackle_pct END,         FORMAT('{:.1f}%', tackle_pct)),
-        ('style_duels',       'playing style', 'Which club won the largest share of its duels',    CASE WHEN lineup_ok THEN duel_pct END,           FORMAT('{:.1f}%', duel_pct)),
-        ('style_aerials',     'playing style', 'Which club won the largest share of its aerial duels', CASE WHEN lineup_ok THEN aerial_pct END, FORMAT('{:.1f}%', aerial_pct)),
-        ('style_dribbles',    'playing style', 'Which club completed the largest share of its dribbles', CASE WHEN lineup_ok THEN dribble_pct END,  FORMAT('{:.1f}%', dribble_pct))
-    ) v(question_type, theme, question, value, detail)
+-- All numbers under each other: one row per possible answer.
+-- subject is the club, player or match the question is about, if there is one.
+numbers AS (
+    SELECT 'club' AS about, period, '' AS subject, name, number, value, NULL::VARCHAR AS detail,
+           NULL::VARCHAR AS chart, NULL::VARCHAR AS chart_labels, NULL::VARCHAR AS match_id
+    FROM (UNPIVOT club_results ON COLUMNS(* EXCLUDE (period, name)) INTO NAME number VALUE value)
+    UNION ALL
+    SELECT 'club', period, '', name, number, value, NULL, NULL, NULL, NULL
+    FROM (UNPIVOT club_measures ON COLUMNS(* EXCLUDE (period, name)) INTO NAME number VALUE value)
+    UNION ALL
+    SELECT 'player', period, '', name, number, value, NULL, NULL, NULL, NULL
+    FROM (UNPIVOT players ON COLUMNS(* EXCLUDE (period, name, player_sk)) INTO NAME number VALUE value)
+    UNION ALL
+    SELECT 'referee', period, '', name, number, value, NULL, NULL, NULL, NULL
+    FROM (UNPIVOT referees ON COLUMNS(* EXCLUDE (period, name)) INTO NAME number VALUE value)
+    UNION ALL
+    SELECT 'stadium', period, '', name, number, value, NULL, NULL, NULL, NULL
+    FROM (UNPIVOT stadiums ON COLUMNS(* EXCLUDE (period, name)) INTO NAME number VALUE value)
 
     UNION ALL
-    SELECT v.question_type, v.theme, p.scope, p.is_current, v.question || ' ' || p.when_text || '?',
-           p.player, v.value::DOUBLE, v.detail, NULL, NULL
-    FROM players p, LATERAL (VALUES
-        ('player_goals',         'players', 'Who scored the most goals',              goals,           goals || ' goals'),
-        ('player_assists',       'players', 'Who set up the most goals',              assists,         assists || ' assists'),
-        ('player_shots',         'players', 'Who had the most shots on target',       shots_on_target, shots_on_target || ' shots on target'),
-        ('player_key_passes',    'players', 'Who played the most key passes',         key_passes,      key_passes || ' key passes'),
-        ('player_big_chances',   'players', 'Who created the most big chances',       big_chances,     big_chances || ' big chances'),
-        ('player_saves',         'players', 'Which goalkeeper made the most saves',   saves,           saves || ' saves'),
-        ('player_interceptions', 'players', 'Who made the most interceptions',        interceptions,   interceptions || ' interceptions'),
-        ('player_yellow',        'players', 'Who collected the most yellow cards',    yellow_cards,    yellow_cards || ' yellow cards'),
-        ('player_penalties',     'players', 'Who scored the most penalties',          CASE WHEN penalties_ok THEN penalties END, penalties || ' penalties'),
-        ('odd_woodwork',         'odd',     'Who hit the post or the bar most often', woodwork,        woodwork || ' times'),
-        ('odd_own_goals',        'odd',     'Who scored the most own goals',          own_goals,       own_goals || ' own goals'),
-        ('odd_offsides',         'odd',     'Who was caught offside most often',      offsides,        offsides || ' times'),
-        ('odd_dispossessed',     'odd',     'Who had the ball taken away most often', dispossessed,    dispossessed || ' times'),
-        ('odd_dribbled_past',    'odd',     'Who was dribbled past most often',       dribbled_past,   dribbled_past || ' times'),
-        ('odd_fouls',            'odd',     'Who committed the most fouls',           fouls,           fouls || ' fouls'),
-        ('odd_errors',           'odd',     'Who made the most errors that led to a goal', errors,     errors || ' errors'),
-        ('odd_chances_missed',   'odd',     'Who missed the most big chances',        chances_missed,  chances_missed || ' big chances missed'),
-        ('odd_punches',          'odd',     'Which goalkeeper punched the ball away most often', punches, punches || ' punches')
-    ) v(question_type, theme, question, value, detail)
-
-    -- Only players with one club that season: the page shows a player under one club
+    SELECT 'transfer player', period, '', player, CASE direction WHEN 'Incoming' THEN 'signing_fee' ELSE 'sale_fee' END, MAX(fee), NULL, NULL, NULL, NULL
+    FROM transfers GROUP BY ALL
     UNION ALL
-    SELECT 'player_club_goals', 'players', s.season || l.club, s.is_current,
-           'Who scored the most goals for ' || l.club || ' ' || s.when_text || '?',
-           l.player, SUM(l.goals_scored)::DOUBLE, SUM(l.goals_scored) || ' goals', NULL, NULL
-    FROM lineups l JOIN seasons s USING (season)
-    WHERE s.lineup_ok
-      AND l.club NOT IN (SELECT UNNEST(LIST(DISTINCT x.club)) FROM lineups x WHERE x.season = l.season
-                         GROUP BY x.player_sk HAVING COUNT(DISTINCT x.club) > 1)
-    GROUP BY s.season, s.is_current, s.when_text, l.club, l.player_sk, l.player
+    SELECT 'transfer club', period, '', club, CASE direction WHEN 'Incoming' THEN 'spent' ELSE 'received' END, SUM(fee), NULL, NULL, NULL, NULL
+    FROM transfers GROUP BY ALL
+    UNION ALL
+    SELECT 'club signing', period, club, player, 'signing_fee', MAX(fee), NULL, NULL, NULL, NULL
+    FROM transfers WHERE direction = 'Incoming' GROUP BY ALL
+    UNION ALL
+    -- the page shows a player under one club, so a player with two clubs is no option,
+    -- and the question sits out when such a player could be first
+    SELECT 'club player', season, club, player, 'goals_scored', goals, NULL, NULL, NULL, NULL
+    FROM (SELECT season, player, UNNEST(LIST(DISTINCT club)) AS club, SUM(goals_scored) AS goals, COUNT(DISTINCT club) = 1 AS one_club
+          FROM lineups GROUP BY season, player_sk, player)
+    QUALIFY one_club AND MAX(goals) FILTER (WHERE one_club) OVER (PARTITION BY season, club)
+                       > COALESCE(MAX(goals) FILTER (WHERE NOT one_club) OVER (PARTITION BY season, club), -1)
 
     UNION ALL
-    SELECT v.question_type, v.theme, r.scope, r.is_current, v.question || ' ' || r.when_text || '?',
-           r.referee, v.value::DOUBLE, v.detail, NULL, NULL
-    FROM referees r, LATERAL (VALUES
-        ('referee_yellow',      'referees and stadiums', 'Which referee showed the most yellow cards',     yellow_cards, yellow_cards || ' yellow cards'),
-        ('referee_matches',     'referees and stadiums', 'Which referee took charge of the most matches',  matches,      matches || ' matches'),
-        ('referee_red',         'referees and stadiums', 'Which referee showed the most red cards',        red_cards,    red_cards || ' red cards'),
-        ('odd_var',             'odd',                   'Which referee had the most VAR reviews',         var_reviews,  var_reviews || ' reviews'),
-        ('odd_goals_disallowed','odd',                   'Which referee had the most goals disallowed by VAR', goals_disallowed, goals_disallowed || ' goals disallowed')
-    ) v(question_type, theme, question, value, detail)
-
+    SELECT 'match', g.period, '', g.match_name, 'goals', SUM(g.goals_for), NULL, NULL, NULL, NULL
+    FROM club_games g GROUP BY ALL
     UNION ALL
-    SELECT v.question_type, 'referees and stadiums', x.scope, x.is_current, v.question || ' ' || x.when_text || '?',
-           x.stadium, v.value::DOUBLE, v.detail, NULL, NULL
-    FROM stadiums x, LATERAL (VALUES
-        ('stadium_away_wins',  'At which stadium did the home side lose the most matches', away_wins, away_wins || ' defeats'),
-        ('stadium_draws',      'Which stadium saw the most draws',                        draws,     draws || ' draws'),
-        ('stadium_fortress',   'At which stadium did the home side win most often',       CASE WHEN matches >= 5 THEN home_win_pct END, FORMAT('{:.0f}% home wins', home_win_pct))
-    ) v(question_type, question, value, detail)
+    SELECT 'match', g.period, '', g.match_name, 'big_chances_created', SUM(m.big_chances_created), NULL, NULL, NULL, NULL
+    FROM club_games g JOIN measures m ON m.match_sk = g.match_sk AND m.team_sk = g.team_sk GROUP BY ALL
 
+    -- On this day. The wrong scores are real scores with the same outcome.
     UNION ALL
-    SELECT v.question_type, 'transfers', x.scope, x.is_current, v.question || ' ' || x.scope || '?',
-           x.club, v.value::DOUBLE, v.detail, NULL, NULL
-    FROM (
-        SELECT scope, is_current, club,
-               SUM(fee_m) FILTER (WHERE direction = 'Incoming') AS spent,
-               SUM(fee_m) FILTER (WHERE direction = 'Outgoing') AS received
-        FROM transfers GROUP BY ALL
-    ) x, LATERAL (VALUES
-        ('transfer_spent',    'Which club spent the most on transfers in',    spent,    FORMAT('€{:.0f}m', spent)),
-        ('transfer_received', 'Which club received the most for players in',  received, FORMAT('€{:.0f}m', received))
-    ) v(question_type, question, value, detail)
-
-    UNION ALL
-    SELECT CASE direction WHEN 'Incoming' THEN 'transfer_signing' ELSE 'transfer_sale' END, 'transfers', scope, is_current,
-           CASE direction WHEN 'Incoming' THEN 'Who was the most expensive signing of ' ELSE 'Who was the most expensive sale of ' END || scope || '?',
-           player, MAX(fee_m)::DOUBLE, FORMAT('€{:.1f}m', MAX(fee_m)), NULL, NULL
-    FROM transfers
-    WHERE direction IN ('Incoming', 'Outgoing') AND fee_m > 0
-    GROUP BY direction, scope, is_current, player
-
-    UNION ALL
-    SELECT 'transfer_club_signing', 'transfers', scope || club, is_current,
-           'Who was the most expensive signing of ' || club || ' in ' || scope || '?',
-           player, MAX(fee_m)::DOUBLE, FORMAT('€{:.1f}m', MAX(fee_m)), NULL, NULL
-    FROM transfers
-    WHERE direction = 'Incoming' AND fee_m > 0
-    GROUP BY scope, club, is_current, player
-
-    -- The last round
-    UNION ALL
-    SELECT v.question_type, 'last round', 'round ' || m.round, TRUE,
-           'Which match in round ' || m.round || ' had the most ' || v.what || '?', m.match_name, v.value::DOUBLE, v.detail, NULL, NULL
-    FROM (
-        SELECT match_name, round, SUM(goals_scored) AS goals, SUM(big_chances) AS big_chances,
-               MAX(goals_scored) FILTER (WHERE side = 'Home') || '-' || MAX(goals_scored) FILTER (WHERE side = 'Away') AS score
-        FROM club_matches JOIN last_round USING (season, round) GROUP BY 1, 2
-    ) m, LATERAL (VALUES
-        ('round_goals',   'goals',       goals,       score),
-        ('round_chances', 'big chances', big_chances, big_chances || ' big chances')
-    ) v(question_type, what, value, detail)
-
-    UNION ALL
-    SELECT v.question_type, 'last round', 'round ' || m.round, TRUE, v.question || ' in round ' || m.round || '?',
-           m.club, v.value::DOUBLE, v.detail || ' against ' || opponent, NULL, NULL
-    FROM club_matches m JOIN last_round USING (season, round), LATERAL (VALUES
-        ('round_possession', 'Which club had the most possession',     ball_possession_pct, FORMAT('{:.0f}%', ball_possession_pct)),
-        ('round_shots',      'Which club had the most shots on goal',  shots_on_target,     shots_on_target::INT || ' shots'),
-        ('round_passing',    'Which club had the best pass accuracy',  passes_accurate / NULLIF(passes_total, 0), FORMAT('{:.1f}%', 100.0 * passes_accurate / NULLIF(passes_total, 0))),
-        ('round_key_passes', 'Which club played the most key passes',  key_passes,          key_passes::INT || ' key passes')
-    ) v(question_type, question, value, detail)
-
-    -- On this day: one match from an earlier year
-    UNION ALL
-    SELECT 'day_score', 'on this day', h.match_id::VARCHAR, TRUE, h.intro || 'What was the score?',
-           o.score, (o.score = h.goals_scored || '-' || h.goals_conceded)::INT::DOUBLE,
-           CASE WHEN o.score = h.goals_scored || '-' || h.goals_conceded THEN 'the final score' ELSE '' END, NULL, NULL
+    SELECT 'this day', 'today', h.intro, o.score, 'score', (o.score = h.score)::INT,
+           CASE WHEN o.score = h.score THEN 'the final score' ELSE '' END, NULL, NULL, h.match_id::VARCHAR
     FROM this_day h
-    JOIN (
-        -- the other options are real scores with the same outcome
-        SELECT goals_scored || '-' || goals_conceded AS score, result, goals_scored + goals_conceded AS goals, COUNT(*) AS times
-        FROM played WHERE side = 'Home' GROUP BY ALL
-    ) o ON o.result = h.result
-    QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY h.match_id
-        ORDER BY o.score = h.goals_scored || '-' || h.goals_conceded DESC,
-                 ABS(o.goals - h.goals_scored - h.goals_conceded), o.times DESC, o.score) <= 4
-
+    JOIN (SELECT goals_for || '-' || goals_against AS score, result, goals_for + goals_against AS goals, COUNT(*) AS times
+          FROM played WHERE side = 'Home' GROUP BY ALL) o ON o.result = h.result
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY h.match_id
+        ORDER BY o.score = h.score DESC, ABS(o.goals - h.goals_for - h.goals_against), o.times DESC, o.score) <= 4
     UNION ALL
-    SELECT 'day_rating', 'on this day', h.match_id::VARCHAR, TRUE, h.intro || 'Who got the best rating?',
-           l.player, l.rating::DOUBLE, 'rating ' || l.rating, NULL, NULL
+    SELECT 'this day', 'today', h.intro, l.player, 'rating', l.rating, NULL, NULL, NULL, h.match_id::VARCHAR
     FROM this_day h JOIN lineups l ON l.match_id = h.match_id
     WHERE l.rating > 0
-
-    -- the first scorer against the best rated players of the same match
     UNION ALL
-    SELECT 'day_first_goal', 'on this day', h.match_id::VARCHAR, TRUE, h.intro || 'Who scored the first goal?',
-           l.player, (l.player_sk = f.player_sk)::INT::DOUBLE,
-           CASE WHEN l.player_sk = f.player_sk THEN 'minute ' || f.minute_of_match ELSE '' END, NULL, NULL
+    -- the first scorer against the best rated players of the match; every goal needs a known minute
+    SELECT 'this day', 'today', h.intro, l.player, 'first_goal', (l.player_sk = f.player_sk)::INT,
+           CASE WHEN l.player_sk = f.player_sk THEN 'minute ' || f.minute_of_match ELSE '' END, NULL, NULL, h.match_id::VARCHAR
     FROM this_day h
-    JOIN (SELECT * FROM goals QUALIFY RANK() OVER (PARTITION BY match_sk ORDER BY minute_of_match, stoppage_offset) = 1
-                                  AND COUNT(*) OVER (PARTITION BY match_sk, minute_of_match, stoppage_offset) = 1
-                                  AND BOOL_AND(minute_bucket_sort IS NOT NULL) OVER (PARTITION BY match_sk)) f
+    JOIN (SELECT * FROM goals
+          QUALIFY RANK()   OVER (PARTITION BY match_sk ORDER BY minute_of_match, stoppage_offset) = 1
+              AND COUNT(*) OVER (PARTITION BY match_sk, minute_of_match, stoppage_offset) = 1
+              AND BOOL_AND(minute_bucket_sort IS NOT NULL) OVER (PARTITION BY match_sk)) f
       ON f.match_id = h.match_id AND f.has_player AND NOT f.is_own_goal
     JOIN lineups l ON l.match_id = h.match_id
     QUALIFY ROW_NUMBER() OVER (PARTITION BY h.match_id ORDER BY l.player_sk = f.player_sk DESC, l.goals_scored DESC, l.rating DESC, l.player) <= 4
 
-    -- Hidden charts: the club or player behind the bars
+    -- Hidden charts. The wrong answers are the clubs and players closest in points or goals.
     UNION ALL
-    SELECT 'chart_results', 'chart', t.season || t.club, t.is_current, 'Which club had these results ' || t.when_text || '?',
-           o.club, (o.club = t.club)::INT::DOUBLE, o.wins || ' wins, ' || o.draws || ' draws, ' || o.losses || ' defeats', t.bars, NULL
-    FROM (
-        SELECT s.season, s.is_current, s.when_text, p.club, STRING_AGG(goals_scored - goals_conceded, ',' ORDER BY date) AS bars
-        FROM played p JOIN seasons s USING (season) GROUP BY ALL HAVING COUNT(*) >= 8
-    ) t
-    JOIN clubs o ON o.scope = t.season
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY t.season, t.club ORDER BY o.club = t.club DESC, MD5(t.club || o.club || t.season)) <= 4
-
+    SELECT 'chart', t.period, t.club, o.name, 'results', (o.name = t.club)::INT, o.points || ' points', t.bars, NULL, NULL
+    FROM (SELECT season AS period, club, SUM(points_earned) AS points, STRING_AGG(goals_for - goals_against, ',' ORDER BY date) AS bars
+          FROM played GROUP BY 1, 2 HAVING COUNT(*) >= 8) t
+    JOIN club_results o ON o.period = t.period
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY t.period, t.club ORDER BY o.name = t.club DESC, ABS(o.points - t.points), o.name) <= 4
     UNION ALL
-    SELECT 'chart_minutes', 'chart', t.season || t.club, t.is_current, 'Which club scored its goals like this ' || t.when_text || '?',
-           o.club, (o.club = t.club)::INT::DOUBLE, o.goals_for || ' goals', t.bars, t.labels
+    SELECT 'chart', t.period, t.club, o.club, 'minutes', (o.club = t.club)::INT, o.goals || ' goals', t.bars, t.labels, NULL
     FROM (
-        SELECT c.season, c.is_current, c.when_text, c.club,
+        SELECT c.season AS period, c.club, SUM(COALESCE(g.goals, 0)) AS goals,
                STRING_AGG(COALESCE(g.goals, 0), ',' ORDER BY b.minute_bucket_sort) AS bars,
                STRING_AGG(b.minute_bucket, ',' ORDER BY b.minute_bucket_sort)      AS labels
-        FROM (SELECT DISTINCT s.season, s.is_current, s.when_text, p.club FROM played p JOIN seasons s USING (season) WHERE s.goals_ok) c
+        FROM (SELECT DISTINCT season, club FROM played) c
         CROSS JOIN (SELECT DISTINCT minute_bucket, minute_bucket_sort FROM goals WHERE minute_bucket_sort <= 8) b
         LEFT JOIN (SELECT season, club, minute_bucket, COUNT(*) AS goals FROM goals GROUP BY 1, 2, 3) g
                ON g.season = c.season AND g.club = c.club AND g.minute_bucket = b.minute_bucket
-        GROUP BY 1, 2, 3, 4 HAVING SUM(COALESCE(g.goals, 0)) >= 15
+        GROUP BY 1, 2 HAVING SUM(COALESCE(g.goals, 0)) >= 15
     ) t
-    JOIN clubs o ON o.scope = t.season
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY t.season, t.club ORDER BY o.club = t.club DESC, MD5(t.club || o.club || t.season)) <= 4
-
+    JOIN (SELECT season, club, SUM(goals_for) AS goals FROM played GROUP BY 1, 2) o ON o.season = t.period
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY t.period, t.club ORDER BY o.club = t.club DESC, ABS(o.goals - t.goals), o.club) <= 4
     UNION ALL
-    SELECT 'chart_scorer', 'chart', t.season || t.player_sk, t.is_current, 'Which player scored these goals ' || t.when_text || '?',
-           o.player, (o.player_sk = t.player_sk)::INT::DOUBLE, o.goals || ' goals', t.bars, NULL
-    FROM (
-        SELECT s.season, s.is_current, s.when_text, l.player_sk, l.player, STRING_AGG(l.goals_scored::INT, ',' ORDER BY l.date) AS bars
-        FROM lineups l JOIN seasons s USING (season) WHERE s.lineup_ok
-        GROUP BY ALL HAVING SUM(l.goals_scored) >= 7
-    ) t
-    JOIN (SELECT season, player_sk, player, SUM(goals_scored) AS goals FROM lineups GROUP BY 1, 2, 3 HAVING SUM(goals_scored) >= 7) o
-      ON o.season = t.season
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY t.season, t.player_sk ORDER BY o.player_sk = t.player_sk DESC, MD5(t.player || o.player || t.season)) <= 4
-),
-
--- ── Where the answer can be seen ────────────────────────────────────────────
--- The rule of the quiz: a question type that is not in this list is not asked.
-answer_pages AS (
-    SELECT * FROM (VALUES
-        ('club_wins',            '/standings',             'season {season}, Wins, Draws & Losses by Team'),
-        ('club_draws',           '/standings',             'season {season}, Wins, Draws & Losses by Team'),
-        ('club_losses',          '/standings',             'season {season}, Wins, Draws & Losses by Team'),
-        ('club_goals',           '/league-analytics',      'season {season}, Attacking, Goals per Match'),
-        ('club_defence',         '/league-analytics',      'season {season}, Defending, Goals Conceded per Match'),
-        ('club_clean_sheets',    '/league-analytics',      'season {season}, Winning, Clean Sheet %'),
-        ('style_corners',        '/league-analytics',      'season {season}, Attacking, Corners per Match'),
-        ('style_possession',     '/league-analytics',      'season {season}, Possession & Control, Average Possession %'),
-        ('style_shots',          '/league-analytics',      'season {season}, Attacking, Shots on Goal per Match'),
-        ('style_key_passes',     '/league-analytics',      'season {season}, Creativity, Key Passes per Match'),
-        ('style_chances',        '/league-analytics',      'season {season}, Creativity, Big Chances Created per Match'),
-        ('style_final_third',    '/league-analytics',      'season {season}, Creativity, Passes into Final Third per Match'),
-        ('style_fouls_drawn',    '/league-analytics',      'season {season}, Physicality, Fouls Drawn per Match'),
-        ('style_passing',        '/league-analytics',      'season {season}, Possession & Control, Pass Accuracy %'),
-        ('style_tackling',       '/league-analytics',      'season {season}, Defending, Tackle Success %'),
-        ('style_duels',          '/league-analytics',      'season {season}, Physicality, Duel Win %'),
-        ('style_aerials',        '/league-analytics',      'season {season}, Physicality, Aerial Success %'),
-        ('style_dribbles',       '/league-analytics',      'season {season}, Possession & Control, Dribble Success %'),
-        ('player_goals',         '/player-analytics',      'season {season}, Top Players, Goals'),
-        ('player_assists',       '/player-analytics',      'season {season}, Top Players, Assists'),
-        ('player_shots',         '/player-analytics',      'season {season}, Top Players, Shots on Target'),
-        ('player_key_passes',    '/player-analytics',      'season {season}, Top Players, Key Passes'),
-        ('player_big_chances',   '/player-analytics',      'season {season}, Top Players, Big Chances Created'),
-        ('player_saves',         '/player-analytics',      'season {season}, Top Players, Saves'),
-        ('player_interceptions', '/player-analytics',      'season {season}, Top Players, Interceptions'),
-        ('player_yellow',        '/player-analytics',      'season {season}, Top Players, Yellow Cards'),
-        ('player_penalties',     '/player-analytics',      'season {season}, Top Players, Penalty Scored'),
-        ('player_club_goals',    '/player-analytics',      'season {season} and the club, Top Players, Goals'),
-        ('odd_woodwork',         '/player-analytics',      'season {season}, Top Players, Woodwork Hits'),
-        ('odd_own_goals',        '/player-analytics',      'season {season}, Top Players, Own Goals'),
-        ('odd_offsides',         '/player-analytics',      'season {season}, Top Players, Offsides'),
-        ('odd_dispossessed',     '/player-analytics',      'season {season}, Top Players, Dispossessed'),
-        ('odd_dribbled_past',    '/player-analytics',      'season {season}, Top Players, Times Dribbled Past'),
-        ('odd_fouls',            '/player-analytics',      'season {season}, Top Players, Fouls Committed'),
-        ('odd_errors',           '/player-analytics',      'season {season}, Top Players, Errors Leading to Goal'),
-        ('odd_chances_missed',   '/player-analytics',      'season {season}, Top Players, Big Chances Missed'),
-        ('odd_punches',          '/player-analytics',      'season {season}, Top Players, GK Punches'),
-        ('referee_yellow',       '/referee-analytics',     'season {season}, Season Leaderboard, YC'),
-        ('referee_matches',      '/referee-analytics',     'season {season}, Season Leaderboard, Games'),
-        ('referee_red',          '/referee-analytics',     'season {season}, Season Leaderboard, RC'),
-        ('odd_var',              '/referee-analytics',     'season {season}, Season Leaderboard, VAR Reviews'),
-        ('odd_goals_disallowed', '/referee-analytics',     'season {season}, Season Leaderboard, Goals Disallowed'),
-        ('stadium_away_wins',    '/stadium-analytics',     'season {season}, Full Fortress Ranking, L'),
-        ('stadium_draws',        '/stadium-analytics',     'season {season}, Full Fortress Ranking, D'),
-        ('stadium_fortress',     '/stadium-analytics',     'season {season}, Full Fortress Ranking, Win %'),
-        ('transfer_spent',       '/transfer-intelligence', 'year {year}, Transfer Volume by Team'),
-        ('transfer_received',    '/transfer-intelligence', 'year {year}, Transfer Volume by Team'),
-        ('transfer_signing',     '/transfer-intelligence', 'year {year}, Transfer Ledger'),
-        ('transfer_sale',        '/transfer-intelligence', 'year {year}, Transfer Ledger, Outgoing'),
-        ('transfer_club_signing','/transfer-intelligence', 'year {year} and the club, Transfer Ledger'),
-        ('round_goals',          '/match-results',         '{scope}, Goals'),
-        ('round_chances',        '/match-results',         '{scope}, Big Chances'),
-        ('round_possession',     '/league-analytics',      '{scope}, Possession & Control, Average Possession %'),
-        ('round_shots',          '/league-analytics',      '{scope}, Attacking, Shots on Goal per Match'),
-        ('round_passing',        '/league-analytics',      '{scope}, Possession & Control, Pass Accuracy %'),
-        ('round_key_passes',     '/league-analytics',      '{scope}, Creativity, Key Passes per Match'),
-        ('day_score',            '/match-analysis',        ''),
-        ('day_rating',           '/match-analysis',        ''),
-        ('day_first_goal',       '/match-analysis',        ''),
-        ('chart_results',        '/team-analytics',        'season {season} and the club, Match Log'),
-        ('chart_minutes',        '/team-analytics',        'season {season} and the club, When Goals Happen'),
-        ('chart_scorer',         '/player-analytics',      'season {season} and the player, Performance Timeline')
-    ) t(question_type, page, where_to_look)
-),
-
--- ── Keep the questions with one clear answer ────────────────────────────────
-ranked AS (
-    SELECT c.*, ROW_NUMBER() OVER (PARTITION BY question_type, scope ORDER BY value DESC, entity) AS place
-    FROM candidates c JOIN answer_pages USING (question_type)
-    WHERE value IS NOT NULL AND entity IS NOT NULL
-),
-questions AS (
-    SELECT
-        question_type, scope, ANY_VALUE(theme) AS theme, ANY_VALUE(is_fresh) AS is_fresh,
-        -- the bigger the lead, the easier the question
-        (MAX(value) FILTER (WHERE place = 1) - MAX(value) FILTER (WHERE place = 2))
-            / ABS(MAX(value) FILTER (WHERE place = 1)) AS lead
-    FROM ranked
-    WHERE place <= 4
-    GROUP BY 1, 2
-    HAVING COUNT(DISTINCT entity) = 4
-       AND MAX(value) FILTER (WHERE place = 1) > MAX(value) FILTER (WHERE place = 2)
-       -- the options have to differ on screen too, after rounding
-       AND MAX(detail) FILTER (WHERE place = 1) <> MAX(detail) FILTER (WHERE place = 2)
+    SELECT 'chart', t.period, t.player, o.name, 'scorer', (o.player_sk = t.player_sk)::INT, o.goals_scored || ' goals', t.bars, NULL, NULL
+    FROM (SELECT season AS period, player_sk, player, SUM(goals_scored) AS goals, STRING_AGG(goals_scored, ',' ORDER BY date) AS bars
+          FROM lineups GROUP BY 1, 2, 3 HAVING SUM(goals_scored) >= 7) t
+    JOIN players o ON o.period = t.period
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY t.period, t.player_sk ORDER BY o.player_sk = t.player_sk DESC, ABS(o.goals_scored - t.goals), o.name) <= 4
 ),
 
 -- ── Pick today's five ───────────────────────────────────────────────────────
-themes AS (
-    SELECT * FROM (VALUES
-        (1, 'last round'), (2, 'clubs'), (3, 'players'), (4, 'playing style'),
-        (5, 'transfers'), (6, 'referees and stadiums'), (7, 'on this day')
-    ) t(weekday, theme)
+-- Every question with every period it can be asked for, shuffled per category
+decks AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY deck ORDER BY MD5(question || CASE WHEN kind = 'round' THEN '' ELSE period END)) - 1 AS position,
+           COUNT(*) OVER (PARTITION BY deck) AS deck_size
+    FROM (
+        SELECT q.*, p.*, CASE WHEN is_round_day THEN 'Last round' ELSE category END AS deck
+        FROM question_list q, periods p, settings
+        WHERE CASE WHEN is_round_day THEN p.kind = 'round' AND category IN ('Clubs', 'Last round')
+                   ELSE category <> 'Last round' AND (seasons = 'any' OR is_recent)
+                        AND p.kind = CASE WHEN about IN ('transfer player', 'transfer club', 'club signing') THEN 'year'
+                                          WHEN about = 'this day' THEN 'day' ELSE 'season' END END
+    )
 ),
--- one version of every type a day; the running season gets half of the turns
-one_per_type AS (
-    SELECT q.*, today, DATE_DIFF('day', DATE '2026-01-01', today) AS day_number
-    FROM questions q, settings
-    QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY question_type
-        ORDER BY is_fresh AND MD5(question_type || today) < '8' DESC, MD5(question_type || scope || today)) = 1
+answers AS (
+    SELECT d.*, n.* EXCLUDE (about, period, number, detail),
+           -- one club has one match in a round, so there is no average to show
+           COALESCE(n.detail, CASE WHEN kind = 'round' THEN FORMAT(REPLACE(REPLACE(shown, '{:.2f} per match', '{:.0f}'), ' per match', ''), value)
+                                   ELSE FORMAT(shown, value) END) AS detail,
+           ROW_NUMBER() OVER (PARTITION BY question, period, subject
+                              ORDER BY CASE best WHEN 'fewest' THEN value ELSE -value END, name) AS place
+    FROM decks d JOIN numbers n USING (about, number, period)
 ),
-rankings AS (
-    SELECT o.*,
-           -- today's theme first; when it is short, types from a theme that is not
-           -- yesterday's or tomorrow's, each type every other day at most
-           ROW_NUMBER() OVER (ORDER BY t.weekday = ISODOW(today) DESC, MD5(question_type || today)) AS pick
-    FROM one_per_type o
-    JOIN themes t USING (theme)
-    WHERE t.weekday = ISODOW(today)
-       OR ((t.weekday - ISODOW(today) + 7) % 7 NOT IN (1, 6)
-           AND (ASCII(MD5(question_type)) + day_number) % 2 = 0)
+-- The questions with one clear answer
+ready AS (
+    SELECT question, period, subject, deck, ANY_VALUE(position) AS position, ANY_VALUE(deck_size) AS deck_size
+    FROM answers
+    WHERE place <= 4
+    GROUP BY question, period, subject, deck
+    HAVING COUNT(DISTINCT name) = 4
+       AND MAX(value) FILTER (WHERE place = 1) <> MAX(value) FILTER (WHERE place = 2)
+       -- the options have to differ on screen too, after rounding
+       AND MAX(detail) FILTER (WHERE place = 1) <> MAX(detail) FILTER (WHERE place = 2)
 ),
 todays AS (
-    SELECT question_type, scope, theme,
-           CASE ROW_NUMBER() OVER (ORDER BY lead DESC, question_type) WHEN 1 THEN 1 WHEN 2 THEN 2 ELSE 4 END AS question_number
-    FROM rankings WHERE pick <= 3
-    UNION ALL
-    SELECT question_type, scope, theme, 3
-    FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY question_type) - 1 AS n, COUNT(*) OVER () AS total
-          FROM one_per_type WHERE theme = 'chart')
-    WHERE n = day_number % total
-    UNION ALL
-    SELECT question_type, scope, theme, 5
-    FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY MD5(question_type)) - 1 AS n, COUNT(*) OVER () AS total
-          FROM one_per_type WHERE theme = 'odd')
-    WHERE n = day_number % total
+    SELECT *, ROW_NUMBER() OVER (
+                  PARTITION BY deck
+                  -- today's place in the list; if that question sits out, one from
+                  -- far away in the list (odd and even days look in different places)
+                  ORDER BY steps < questions_a_day DESC, (steps + deck_size // (2 + turn % 2)) % deck_size) AS pick
+    FROM (
+        SELECT r.*, questions_a_day, turn, ((position - turn) % deck_size + deck_size) % deck_size AS steps
+        FROM ready r, (
+            -- counted from Monday 29 December 2025; the other lists stand still on Tuesdays
+            SELECT CASE WHEN is_round_day THEN 5 ELSE 1 END AS questions_a_day,
+                   CASE WHEN is_round_day THEN days // 7 * 5 ELSE days - (days + 5) // 7 END AS turn
+            FROM (SELECT is_round_day, DATE_DIFF('day', DATE '2025-12-29', today) AS days FROM settings)
+        )
+        -- one club, player or match per question
+        QUALIFY ROW_NUMBER() OVER (PARTITION BY question, period ORDER BY MD5(subject || (SELECT today FROM settings))) = 1
+    )
+    QUALIFY pick <= questions_a_day
 )
 SELECT
     STRFTIME(s.today, '%Y-%m-%d')                                                   AS quiz_date,
-    (SELECT theme FROM themes WHERE weekday = ISODOW(s.today))                      AS day_theme,
-    t.question_number,
-    ROW_NUMBER() OVER (PARTITION BY t.question_number ORDER BY MD5(r.entity || s.today)) AS option_number,
-    t.question_type,
-    r.question,
-    CASE WHEN w.page = '/match-analysis' THEN '/match-analysis?match=' || t.scope ELSE w.page END AS page,
-    REPLACE(REPLACE(REPLACE(w.where_to_look,
-        '{season}', LEFT(t.scope, 7)), '{year}', LEFT(t.scope, 4)), '{scope}', t.scope) AS where_to_look,
-    r.entity                                                                        AS option,
-    r.place = 1                                                                     AS is_correct,
+    a.deck                                                                          AS category,
+    CASE a.deck WHEN 'Last round' THEN t.pick WHEN 'Season highlights' THEN 1 WHEN 'Clubs' THEN 2
+                WHEN 'Hidden chart' THEN 3 WHEN 'Players' THEN 4 WHEN 'Around the game' THEN 5 END AS question_number,
+    ROW_NUMBER() OVER (PARTITION BY a.question, a.period ORDER BY MD5(a.name || s.today)) AS option_number,
+    REPLACE(CASE WHEN a.kind = 'round' THEN REPLACE(a.question, ' per match', '') ELSE a.question END, '{subject}', a.subject)
+        || a.when_text || '?'                                                       AS question,
+    a.page || COALESCE('?match=' || a.match_id, '')                                 AS page,
+    a.label || ', ' || a.where_to_look                                              AS where_to_look,
+    a.name                                                                          AS option,
+    a.place = 1                                                                     AS is_correct,
     -- "1 goals" becomes "1 goal", "1 key passes" becomes "1 key pass"
-    REGEXP_REPLACE(REGEXP_REPLACE(CASE WHEN r.detail = '1 penalties' THEN '1 penalty' ELSE r.detail END,
-        '(^|, )1 ((?:key )?)(punch|match|pass)es\b',                       '\1' || '1 ' || '\2\3', 'g'),
-        '(^|, )1 ((?:yellow |red |own |big )?)([a-z]*[a-rt-z])s\b',        '\1' || '1 ' || '\2\3', 'g') AS detail,
-    r.chart,
-    CASE t.question_type
-        WHEN 'chart_results' THEN 'Goal difference per match, from the first match to the last'
-        WHEN 'chart_minutes' THEN 'Goals scored per part of the match'
-        WHEN 'chart_scorer'  THEN 'Goals in each match played, from the first to the last'
-    END                                                                             AS chart_title,
-    r.chart_labels
+    REGEXP_REPLACE(REGEXP_REPLACE(REPLACE(a.detail, 'penalties', CASE WHEN a.value = 1 THEN 'penalty' ELSE 'penalties' END),
+        '^1 ((?:accurate |key )?)(pass|match|cross)es\b',                  '1 \1\2'),
+        '^1 ((?:yellow |red |own |big |high |aerial )?)([a-z]*[a-rt-z])s\b', '1 \1\2') AS detail,
+    a.chart,
+    CASE a.number WHEN 'results' THEN 'Goal difference per match, from the first match to the last'
+                  WHEN 'minutes' THEN 'Goals scored per part of the match'
+                  WHEN 'scorer'  THEN 'Goals in each match played, from the first to the last' END AS chart_title,
+    a.chart_labels
 FROM todays t
-JOIN ranked r USING (question_type, scope)
-JOIN answer_pages w USING (question_type), settings s
-WHERE r.place <= 4
-ORDER BY t.question_number, option_number
+JOIN answers a USING (question, period, subject), settings s
+WHERE a.place <= 4
+ORDER BY question_number, option_number

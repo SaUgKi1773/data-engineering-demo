@@ -30,13 +30,12 @@
   $: questions = Object.values(
     rows.reduce((all, r) => {
       const n = Number(r.question_number);
-      all[n] ??= { n, text: r.question, page: r.page, where: r.where_to_look, bars: r.chart ? r.chart.split(',').map(Number) : null, barsTitle: r.chart_title, labels: r.chart_labels?.split(','), options: [] };
+      all[n] ??= { n, category: r.category, text: r.question, page: r.page, where: r.where_to_look, bars: r.chart ? r.chart.split(',').map(Number) : null, barsTitle: r.chart_title, labels: r.chart_labels?.split(','), options: [] };
       all[n].options.push({ text: r.option, correct: r.is_correct, detail: r.detail });
       return all;
     }, {})
   );
   $: date = rows[0]?.quiz_date;
-  $: theme = rows[0]?.day_theme ?? '';
   // Saved answers only count for exactly these questions
   $: signature = date + questions.map((q) => q.text + q.options.map((o) => o.text)).join('|');
 
@@ -103,7 +102,7 @@
 
     <div class="mb-5 flex items-center justify-between gap-4">
       <div class="text-[11px] font-semibold uppercase tracking-widest text-gray-400">
-        {new Date(date).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })} · {theme}
+        {new Date(date).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })}{question ? ` · ${question.category}` : ''}
       </div>
       <div class="flex gap-1.5" aria-label="Progress">
         {#each questions as q, i}
