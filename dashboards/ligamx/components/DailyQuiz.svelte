@@ -30,13 +30,12 @@
   $: questions = Object.values(
     rows.reduce((all, r) => {
       const n = Number(r.question_number);
-      all[n] ??= { n, text: r.question, page: r.page, where: r.where_to_look, bars: r.chart ? r.chart.split(',').map(Number) : null, barsTitle: r.chart_title, labels: r.chart_labels?.split(','), options: [] };
+      all[n] ??= { n, category: r.category, text: r.question, page: r.page, where: r.where_to_look, bars: r.chart ? r.chart.split(',').map(Number) : null, barsTitle: r.chart_title, labels: r.chart_labels?.split(','), options: [] };
       all[n].options.push({ text: r.option, correct: r.is_correct, detail: r.detail });
       return all;
     }, {})
   );
   $: date = rows[0]?.quiz_date;
-  $: theme = rows[0]?.day_theme ?? '';
   // Saved answers only count for exactly these questions
   $: signature = date + questions.map((q) => q.text + q.options.map((o) => o.text)).join('|');
 
@@ -78,9 +77,11 @@
     save();
   }
 
-  async function copy() {
+  // Phones open their share menu, computers copy the text
+  async function share() {
     const text = `${brand} Quiz ${squares} ${score}/${questions.length}\n${window.location.origin}/daily-quiz`;
     try {
+      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) return await navigator.share({ text });
       await navigator.clipboard.writeText(text);
       copied = true;
       setTimeout(() => (copied = false), 2000);
@@ -103,7 +104,7 @@
 
     <div class="mb-5 flex items-center justify-between gap-4">
       <div class="text-[11px] font-semibold uppercase tracking-widest text-gray-400">
-        {new Date(date).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })} · {theme}
+        {new Date(date).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })}{question ? ` · ${question.category}` : ''}
       </div>
       <div class="flex gap-1.5" aria-label="Progress">
         {#each questions as q, i}
@@ -186,8 +187,8 @@
         <div class="text-5xl font-bold tracking-tight text-gray-900">{score}<span class="text-gray-300">/{questions.length}</span></div>
         <div class="mt-3 text-2xl tracking-widest">{squares}</div>
         <div class="mt-3 text-sm text-gray-600">{verdict} {streak > 1 ? `${streak} days in a row 🔥` : ''}</div>
-        <button type="button" on:click={copy} class="mt-5 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90" style="background:{accent};">
-          {copied ? 'Copied!' : 'Copy your result'}
+        <button type="button" on:click={share} class="mt-5 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90" style="background:{accent};">
+          {copied ? 'Copied!' : 'Share your result'}
         </button>
         <div class="mt-3 text-xs text-gray-400">Five new questions tomorrow</div>
       </div>
