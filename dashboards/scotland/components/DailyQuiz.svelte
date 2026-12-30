@@ -91,13 +91,20 @@
     } catch {}
   }
 
-  // Bars around a zero line; zero itself is a thin mark on the line
+  // Bars around a zero line, in a box of 100 x 124; zero itself is a thin mark on the line.
+  // The axis counts one by one up to 8, then in bigger steps.
   const layout = (bars) => {
     const up = Math.max(0, ...bars), down = Math.max(0, ...bars.map((b) => -b)), unit = 96 / Math.max(1, up + down), w = 100 / bars.length;
-    return bars.map((b, i) => ({
-      value: b, x: i * w + w * 0.15, w: w * 0.7,
-      y: 14 + (up - Math.max(b, 0)) * unit - (b === 0 ? 1.5 : 0), h: b === 0 ? 3 : Math.abs(b) * unit, zero: 14 + up * unit
-    }));
+    const y = (value) => 14 + (up - value) * unit;
+    const step = Math.max(1, Math.ceil((up + down) / 8)), ticks = [];
+    for (let t = -Math.floor(down / step) * step; t <= up; t += step) ticks.push({ value: t, y: y(t) });
+    return {
+      ticks,
+      bars: bars.map((b, i) => ({
+        value: b, x: i * w + w * 0.15, w: w * 0.7,
+        y: b === 0 ? y(0) - 1.5 : y(Math.max(b, 0)), h: b === 0 ? 3 : Math.abs(b) * unit
+      }))
+    };
   };
 </script>
 
@@ -129,6 +136,7 @@
 
       {#if question.bars}
         {@const isResults = question.bars.some((b) => b < 0)}
+        {@const chart = layout(question.bars)}
         <div class="mb-5 rounded-xl bg-gray-50 px-3 py-3">
           <div class="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 text-xs text-gray-600">
             <span class="font-medium">{question.barsTitle}</span>
@@ -140,23 +148,30 @@
               </span>
             {/if}
           </div>
-          <svg viewBox="0 0 100 124" preserveAspectRatio="none" class="block h-36 w-full" role="img" aria-label="Bars: {question.bars.join(', ')}">
-            {#each layout(question.bars) as b}
-              <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={b.value === 0 ? '#9ca3af' : !isResults ? accent : b.value > 0 ? '#16a34a' : '#dc2626'} />
-            {/each}
-            <line x1="0" x2="100" y1={layout(question.bars)[0].zero} y2={layout(question.bars)[0].zero} stroke="#d1d5db" stroke-width="1" vector-effect="non-scaling-stroke" />
-          </svg>
-          <!-- a full season has too many matches for a number under every bar -->
-          {#if question.bars.length <= 20}
-          <div class="flex text-center text-[10px] text-gray-500 md:text-xs">
-            {#each question.bars as b}<span class="flex-1">{b > 0 && isResults ? '+' : ''}{b}</span>{/each}
+          <div class="flex gap-1.5">
+            <div class="relative h-36 w-5 flex-shrink-0 text-right text-[10px] text-gray-400 md:text-xs">
+              {#each chart.ticks as t}
+                <span class="absolute right-0 -translate-y-1/2 leading-none" style="top:{t.y / 1.24}%;">{isResults && t.value > 0 ? '+' : ''}{t.value}</span>
+              {/each}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="relative h-36">
+                <svg viewBox="0 0 100 124" preserveAspectRatio="none" class="block h-full w-full" role="img" aria-label="Bars: {question.bars.join(', ')}">
+                  {#each chart.ticks as t}
+                    <line x1="0" x2="100" y1={t.y} y2={t.y} stroke={t.value === 0 ? '#d1d5db' : '#e5e7eb'} stroke-width="1" vector-effect="non-scaling-stroke" />
+                  {/each}
+                  {#each chart.bars as b}
+                    <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={b.value === 0 ? '#9ca3af' : !isResults ? accent : b.value > 0 ? '#16a34a' : '#dc2626'} />
+                  {/each}
+                </svg>
+              </div>
+              {#if question.labels}
+              <div class="mt-1 flex border-t border-gray-200 pt-1 text-center text-[10px] text-gray-400 md:text-xs">
+                {#each question.labels as label}<span class="flex-1">{label}</span>{/each}
+              </div>
+              {/if}
+            </div>
           </div>
-          {#if question.labels}
-          <div class="mt-1 flex border-t border-gray-200 pt-1 text-center text-[10px] text-gray-400 md:text-xs">
-            {#each question.labels as label}<span class="flex-1">{label}</span>{/each}
-          </div>
-          {/if}
-          {/if}
         </div>
       {/if}
 
