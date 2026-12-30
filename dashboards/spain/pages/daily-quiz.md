@@ -1,7 +1,7 @@
 ---
 sidebar: never
 hide_toc: true
-title: Daily Data Quiz
+title: Data Quiz
 description: "A La Liga data game: five questions made from the data itself, refreshed every day. How many can you get right?"
 ---
 

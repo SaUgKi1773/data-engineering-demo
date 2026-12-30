@@ -82,7 +82,7 @@
 
   // Phones open their share menu, computers copy the text
   async function share() {
-    const text = `${brand} ${isRoundDay ? `· ${ROUND_DAY}` : 'Quiz'} ${squares} ${score}/${questions.length}\n${window.location.origin}/daily-quiz`;
+    const text = `${brand} · ${isRoundDay ? ROUND_DAY : 'Data Quiz'} ${squares} ${score}/${questions.length}\n${window.location.origin}/daily-quiz`;
     try {
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) return await navigator.share({ text });
       await navigator.clipboard.writeText(text);

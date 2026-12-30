@@ -164,7 +164,7 @@ select * from scotland.mart_home_summary
     <a href="/daily-quiz" class="group flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm no-underline transition-all duration-200 hover:border-rose-300 hover:shadow-md">
       <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-rose-50 text-lg">🎯</span>
       <span class="flex items-center gap-2">
-        <span class="text-sm font-semibold text-gray-800 transition-colors group-hover:text-rose-600">Daily Data Quiz</span>
+        <span class="text-sm font-semibold text-gray-800 transition-colors group-hover:text-rose-600">Data Quiz</span>
         <span class="rounded-full bg-red-500 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-white">New</span>
       </span>
       <span class="ml-auto text-gray-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-rose-400">→</span>

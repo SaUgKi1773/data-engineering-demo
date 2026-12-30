@@ -34,7 +34,7 @@ export const navGroups = [
     label: 'More',
     items: [
       { href: '/glossary', label: 'Data Glossary', emoji: '📖', tint: '#f1f5f9' },
-      { href: '/daily-quiz', label: 'Daily Data Quiz', emoji: '🎯', tint: '#fff1f2' },
+      { href: '/daily-quiz', label: 'Data Quiz', emoji: '🎯', tint: '#fff1f2' },
       { href: '/about', label: 'About This Project', emoji: '👤', tint: '#f3f4f6' }
     ]
   }
