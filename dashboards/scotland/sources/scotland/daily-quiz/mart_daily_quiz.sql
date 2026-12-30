@@ -567,7 +567,7 @@ todays AS (
 )
 SELECT
     STRFTIME(s.today, '%Y-%m-%d')                                                   AS quiz_date,
-    CASE WHEN s.is_round_day THEN 'Last game week · ' ELSE '' END || a.deck          AS category,
+    a.deck                                                                          AS category,
     CASE WHEN a.deck IN ('Season highlights', 'Scores') THEN 1 WHEN a.deck = 'Clubs' THEN 2 WHEN a.deck IN ('Hidden chart', 'Goals') THEN 3
          WHEN a.deck = 'Players' THEN 4 ELSE 5 END AS question_number,
     ROW_NUMBER() OVER (PARTITION BY a.question, a.period ORDER BY MD5(a.name || s.today)) AS option_number,
