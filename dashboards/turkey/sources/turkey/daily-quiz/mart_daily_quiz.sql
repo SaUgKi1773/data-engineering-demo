@@ -418,7 +418,7 @@ SELECT
     a.deck                                                                          AS category,
     CASE WHEN a.deck IN ('Season highlights', 'Scores') THEN 1 WHEN a.deck = 'Clubs' THEN 2 WHEN a.deck IN ('Hidden chart', 'Goals') THEN 3
          WHEN a.deck = 'Goalscorers' THEN 4 ELSE 5 END AS question_number,
-    ROW_NUMBER() OVER (PARTITION BY a.question, a.period ORDER BY MD5(a.name || s.today)) AS option_number,
+    ROW_NUMBER() OVER (PARTITION BY a.question, a.period ORDER BY MD5(s.today || a.name)) AS option_number,
     REPLACE(CASE WHEN a.kind = 'round' THEN REPLACE(a.question, ' per match', '') ELSE a.question END, '{subject}', a.subject)
         || a.when_text || '?'                                                       AS question,
     a.page || COALESCE('?match=' || MAX(a.match_id) FILTER (WHERE a.place = 1) OVER (PARTITION BY a.question, a.period), '') AS page,
