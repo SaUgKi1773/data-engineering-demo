@@ -50,13 +50,6 @@ export const gallery = [
 		caption: 'Talking through the league intelligence page'
 	},
 	{
-		src: '/gallery/building-superligaen.jpeg',
-		w: 1536,
-		h: 2048,
-		alt: 'Someone working at a desk beneath a sloped attic window with pine trees outside, an external monitor showing the Superligaen site and a tablet of draft charts in hand',
-		caption: 'Building the Superligaen site'
-	},
-	{
 		src: '/gallery/rainy-day-fixtures.jpeg',
 		w: 1200,
 		h: 1600,
@@ -98,13 +91,6 @@ export const gallery = [
 		h: 1024,
 		alt: 'Video from the stand at a floodlit stadium: players in red walking back towards the halfway line after a goal, a packed away end behind the goal, and two children watching from the row in front',
 		caption: 'The opening goal, from the row behind the barrier'
-	},
-	{
-		src: '/gallery/floodlights-farum.jpeg',
-		w: 1536,
-		h: 2048,
-		alt: 'A floodlight pylon burning against a heavy dusk sky over a yellow stand of supporters, the scoreboard reading two–nil, and the empty green pitch stretching away in the foreground',
-		caption: 'Two–nil at Right to Dream Park, Farum'
 	},
 	{
 		src: '/gallery/rainy-matchday-farum.jpeg',
