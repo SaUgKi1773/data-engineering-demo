@@ -231,7 +231,7 @@ select * from hub.last_updated
     <div class="rounded-2xl border border-gray-200 px-6 py-5">
       <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
       <div class="font-semibold text-gray-900 mt-4 mb-1.5">Data Engineer</div>
-      <div class="text-gray-500 text-sm leading-relaxed">New leagues and new sources, from ingestion all the way through bronze, silver and gold.</div>
+      <div class="text-gray-500 text-sm leading-relaxed">How the data gets here — new leagues and new sources, pipelines that run every night, and clean, tested data from bronze to silver.</div>
     </div>
   </div>
 
