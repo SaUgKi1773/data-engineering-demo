@@ -215,8 +215,8 @@ select * from hub.last_updated
   <div class="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto text-left mb-9">
     <div class="rounded-2xl border border-gray-200 px-6 py-5">
       <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V11M10 19V5M15 19v-6M20 19v-9"/></svg>
-      <div class="font-semibold text-gray-900 mt-4 mb-1.5">BI Developer</div>
-      <div class="text-gray-500 text-sm leading-relaxed">New analytics pages — SQL against the gold layer, charts and components in Evidence.</div>
+      <div class="font-semibold text-gray-900 mt-4 mb-1.5">Analytics Engineer</div>
+      <div class="text-gray-500 text-sm leading-relaxed">What the numbers mean — semantics and metric definitions, modelled once and brought to life on every page.</div>
     </div>
     <div class="rounded-2xl border border-gray-200 px-6 py-5">
       <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 9.5-9.5a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/><path d="M13.5 6.5l4 4"/></svg>
@@ -226,12 +226,12 @@ select * from hub.last_updated
     <div class="rounded-2xl border border-gray-200 px-6 py-5">
       <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="18" cy="12" r="2"/></svg>
       <div class="font-semibold text-gray-900 mt-4 mb-1.5">Product Manager</div>
-      <div class="text-gray-500 text-sm leading-relaxed">What gets built next, and why — turning what users ask for into a roadmap.</div>
+      <div class="text-gray-500 text-sm leading-relaxed">Where the product is going — setting the vision, the strategy and the direction, and owning every product decision along the way.</div>
     </div>
     <div class="rounded-2xl border border-gray-200 px-6 py-5">
       <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
       <div class="font-semibold text-gray-900 mt-4 mb-1.5">Data Engineer</div>
-      <div class="text-gray-500 text-sm leading-relaxed">New leagues and new sources, from ingestion all the way through bronze, silver and gold.</div>
+      <div class="text-gray-500 text-sm leading-relaxed">The platform everything runs on — maintaining the pipelines, data models and quality checks, and bringing in new leagues and sources.</div>
     </div>
   </div>
 
