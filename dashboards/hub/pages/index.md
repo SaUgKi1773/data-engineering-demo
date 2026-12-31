@@ -226,7 +226,7 @@ select * from hub.last_updated
     <div class="rounded-2xl border border-gray-200 px-6 py-5">
       <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="18" cy="12" r="2"/></svg>
       <div class="font-semibold text-gray-900 mt-4 mb-1.5">Product Manager</div>
-      <div class="text-gray-500 text-sm leading-relaxed">What gets built next, and why — listening to users, setting the priorities, and taking ideas from first request to launch.</div>
+      <div class="text-gray-500 text-sm leading-relaxed">Where the product is going — setting the vision, the strategy and the direction, and owning every product decision along the way.</div>
     </div>
     <div class="rounded-2xl border border-gray-200 px-6 py-5">
       <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
