@@ -518,7 +518,7 @@ Every site is its own Evidence.dev app. They share the warehouse, the component 
 | **Prediction Module** | The match model's track record: cumulative points race (actual & projected, drawn even before a season starts), upcoming predictions with probabilities and expected goals, accuracy by round, and the full prediction history — every prediction frozen before kickoff |
 | **League Intelligence** | Season awards podium, standings race, cross-team landscape and radar benchmarks, per-domain team rankings, and "The Rhythm of a Match" — when goals and cards land across the match clock league-wide |
 | **Team Intelligence** | Per-team KPIs, form, performance vs previous season, shooting and possession breakdowns, event-timing profile (when this team plays best / concedes), and game-state analysis (time spent leading, level and trailing, plus comebacks) |
-| **Data Quiz** | A data game: five questions a day, built from gold at every site build. Only asks what the pages of the site can show, and the answers change with the data |
+| **Data Quiz** | A data game: five questions a day, built from gold at every site build. One 50/50 Joker per quiz. Only asks what the pages of the site can show, and the answers change with the data |
 | **About** | Project background, stack overview, and the build journey |
 | **Data Glossary** | Definitions of all metrics and KPIs used across the dashboard |
 

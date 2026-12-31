@@ -22,6 +22,7 @@
   }
 
   let answers = {};   // question number → chosen option text
+  let joker = null;   // the 50/50, once per quiz: { n: question number, gone: the two wrong options it removed }
   let step = 0;       // index of the question on screen; 5 = the result
   let streak = 0;
   let ready = false;
@@ -45,9 +46,12 @@
   $: question = questions[step];
   $: chosen = question ? answers[question.n] : null;
   $: isRight = (q) => q.options.find((o) => o.correct)?.text === answers[q.n];
+  $: withJoker = (q) => joker?.n === q.n;
+  // Right with the Joker counts, but it is yellow
+  $: mark = (q) => (!isRight(q) ? 'wrong' : withJoker(q) ? 'joker' : 'right');
   $: score = questions.filter(isRight).length;
-  $: squares = questions.map((q) => (isRight(q) ? '🟩' : '🟥')).join('');
-  $: verdict = ['Tough day. Tomorrow is a new one.', 'One on the board.', 'Not bad.', 'Solid.', 'So close to perfect.', 'Perfect!'][score];
+  $: squares = questions.map((q) => ({ right: '🟩', joker: '🟨', wrong: '🟥' })[mark(q)]).join('');
+  $: verdict = score === 5 && joker ? 'All five, with a little help from the Joker.' : ['Tough day. Tomorrow is a new one.', 'One on the board.', 'Not bad.', 'Solid.', 'So close to perfect.', 'Perfect!'][score];
 
   const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
@@ -57,17 +61,25 @@
   onMount(() => (mounted = true));
   $: if (mounted && questions.length && !ready) {
     const saved = read(DAY_KEY);
-    if (saved?.signature === signature) ({ answers, step } = saved);
+    if (saved?.signature === signature) ({ answers, step, joker = null } = saved);
     const s = read(STREAK_KEY);
     streak = s && (s.date === date || s.date === dayBefore(date)) ? s.days : 0;
     ready = true;
   }
 
-  const save = () => write(DAY_KEY, { signature, answers, step });
+  const save = () => write(DAY_KEY, { signature, answers, step, joker });
 
   function answer(option) {
     if (chosen) return;
     answers = { ...answers, [question.n]: option.text };
+    save();
+  }
+
+  function playJoker() {
+    if (joker || chosen) return;
+    const wrong = question.options.filter((o) => !o.correct).map((o) => o.text);
+    wrong.splice(Math.floor(Math.random() * wrong.length), 1);   // one wrong answer stays
+    joker = { n: question.n, gone: wrong };
     save();
   }
 
@@ -125,7 +137,7 @@
       </div>
       <div class="flex gap-1.5" aria-label="Progress">
         {#each questions as q, i}
-          <span class="h-2 w-6 rounded-full" style="background:{answers[q.n] ? (isRight(q) ? '#16a34a' : '#dc2626') : i === step ? '#4b5563' : '#e5e7eb'};"></span>
+          <span class="h-2 w-6 rounded-full" style="background:{answers[q.n] ? { right: '#16a34a', joker: '#eab308', wrong: '#dc2626' }[mark(q)] : i === step ? '#4b5563' : '#e5e7eb'};"></span>
         {/each}
       </div>
     </div>
@@ -177,12 +189,15 @@
 
       <div class="grid gap-2.5">
         {#each question.options as option}
+          {@const gone = withJoker(question) && joker.gone.includes(option.text)}
           <button
             type="button"
-            disabled={!!chosen}
+            disabled={!!chosen || gone}
             on:click={() => answer(option)}
             class="flex min-h-[3rem] w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left text-sm font-medium transition-colors
-              {!chosen ? 'border-gray-200 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50'
+              {!chosen && gone ? 'border-dashed border-gray-200 bg-gray-50 text-gray-300 line-through'
+                : !chosen ? 'border-gray-200 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50'
+                : option.correct && mark(question) === 'joker' ? 'border-yellow-500 bg-yellow-50 text-yellow-900'
                 : option.correct ? 'border-green-600 bg-green-50 text-green-900'
                 : option.text === chosen ? 'border-red-500 bg-red-50 text-red-900'
                 : 'border-gray-200 bg-white text-gray-500'}"
@@ -193,10 +208,16 @@
         {/each}
       </div>
 
+      {#if !chosen && !joker}
+        <div class="mt-4 text-center">
+          <button type="button" on:click={playJoker} title="Removes two wrong answers" class="rounded-full border border-yellow-500 bg-yellow-50 px-4 py-2 text-sm font-semibold text-yellow-900 transition-colors hover:bg-yellow-100">🃏 50/50 Joker</button>
+        </div>
+      {/if}
+
       {#if chosen}
         <div class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-live="polite">
           <div class="text-sm">
-            <span class="font-semibold {isRight(question) ? 'text-green-700' : 'text-red-600'}">{isRight(question) ? 'Correct!' : 'Not this time.'}</span>
+            <span class="font-semibold {{ right: 'text-green-700', joker: 'text-yellow-700', wrong: 'text-red-600' }[mark(question)]}">{{ right: 'Correct!', joker: 'Correct, with the Joker!', wrong: 'Not this time.' }[mark(question)]}</span>
             {#if link(question)}
               <a href={question.page} class="mt-1 block text-xs text-gray-500 underline underline-offset-2 hover:text-gray-900">{link(question)}</a>
             {/if}
@@ -222,7 +243,7 @@
         {#each questions as q}
           {@const right = q.options.find((o) => o.correct)}
           <div class="flex gap-3 py-3 text-sm">
-            <span class="font-semibold {isRight(q) ? 'text-green-700' : 'text-red-600'}">{isRight(q) ? '✓' : '✗'}</span>
+            <span class="font-semibold {{ right: 'text-green-700', joker: 'text-yellow-700', wrong: 'text-red-600' }[mark(q)]}">{isRight(q) ? '✓' : '✗'}</span>
             <div>
               <div class="text-gray-500">{q.text}</div>
               <div class="font-medium text-gray-900">{right.text} <span class="font-normal text-gray-500">({right.detail})</span></div>
