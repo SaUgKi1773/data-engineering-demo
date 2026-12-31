@@ -23,7 +23,6 @@
 
   let answers = {};   // question number → chosen option text
   let joker = null;   // the 50/50, once per quiz: { n: question number, gone: the two wrong options it removed }
-  let jokerInfo = false;   // is the explanation next to the Joker open
   let step = 0;       // index of the question on screen; 5 = the result
   let streak = 0;
   let ready = false;
@@ -86,7 +85,6 @@
 
   function next() {
     step += 1;
-    jokerInfo = false;
     if (step === questions.length && read(STREAK_KEY)?.date !== date) {
       streak += 1;
       write(STREAK_KEY, { date, days: streak });
@@ -211,15 +209,12 @@
       </div>
 
       {#if !chosen && !joker}
-        <div class="mt-4 flex items-center justify-center gap-1">
-          <button type="button" on:click={playJoker} class="rounded-full border border-yellow-500 bg-yellow-50 px-4 py-2 text-sm font-semibold text-yellow-900 transition-colors hover:bg-yellow-100">🃏 Joker</button>
-          <button type="button" on:click={() => (jokerInfo = !jokerInfo)} aria-label="What does the Joker do?" aria-expanded={jokerInfo} class="group p-2">
-            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 font-serif text-xs font-bold italic leading-none text-white transition-colors group-hover:bg-blue-700">i</span>
-          </button>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+          <button type="button" on:click={playJoker} class="rounded-full border border-yellow-500 bg-yellow-50 px-4 py-2 text-sm font-semibold text-yellow-900 transition-colors hover:bg-yellow-100">🃏 Play your Joker</button>
+          <span class="text-xs text-gray-500">Removes two wrong answers. Once per day.</span>
         </div>
-        {#if jokerInfo}
-          <div class="mt-2 text-center text-xs text-gray-600" role="status">You have one Joker a day. It takes away two wrong answers.</div>
-        {/if}
+      {:else if !chosen && withJoker(question)}
+        <div class="mt-4 text-center text-xs text-gray-500" aria-live="polite">🃏 Joker played: two wrong answers are gone.</div>
       {/if}
 
       {#if chosen}
