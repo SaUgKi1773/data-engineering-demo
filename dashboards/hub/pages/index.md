@@ -216,7 +216,7 @@ select * from hub.last_updated
     <div class="rounded-2xl border border-gray-200 px-6 py-5">
       <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V11M10 19V5M15 19v-6M20 19v-9"/></svg>
       <div class="font-semibold text-gray-900 mt-4 mb-1.5">Analytics Engineer</div>
-      <div class="text-gray-500 text-sm leading-relaxed">From the data model to the page — dbt models in the gold layer, and the SQL, charts and pages in Evidence on top.</div>
+      <div class="text-gray-500 text-sm leading-relaxed">What the numbers mean — semantics and metric definitions, modelled once in the gold layer with dbt and brought to life on the pages in Evidence.</div>
     </div>
     <div class="rounded-2xl border border-gray-200 px-6 py-5">
       <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 9.5-9.5a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/><path d="M13.5 6.5l4 4"/></svg>
