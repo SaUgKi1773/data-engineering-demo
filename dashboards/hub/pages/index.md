@@ -152,7 +152,8 @@ select * from hub.last_updated
   </div>
 
     <!-- Not a league card: no flag and no country. The hues
-         along the top are the ones the site itself uses, in launch order. -->
+         along the top are the ones the site itself uses, in launch order.
+         One short row on a phone, a wide banner from md up. -->
     <a href="https://crossleagueanalytics.vercel.app/" class="block no-underline group">
       <div class="overflow-hidden rounded-2xl border border-transparent bg-[#f5f5f7] transition-all duration-200 group-hover:-translate-y-1 group-hover:border-[#c8102e] group-hover:bg-white group-hover:shadow-lg group-focus-visible:border-[#c8102e] group-focus-visible:bg-white">
         <div class="flex h-1.5 w-full">
@@ -164,15 +165,15 @@ select * from hub.last_updated
           <span class="flex-1" style="background:#4a3aa7;"></span>
           <span class="flex-1" style="background:#008300;"></span>
         </div>
-        <div class="px-6 py-8 md:px-10 md:py-8 text-center md:text-left flex flex-col md:flex-row items-center md:justify-between gap-4 md:gap-6">
-          <div class="flex flex-col md:flex-row items-center gap-3 md:gap-5">
-            <img src="/logos/crossleague.svg" alt="Cross-League Analytics" class="h-14 w-auto flex-shrink-0" />
+        <div class="px-4 py-4 md:px-10 md:py-8 text-left flex items-center justify-between gap-3 md:gap-6">
+          <div class="flex items-center gap-3 md:gap-5">
+            <img src="/logos/crossleague.svg" alt="Cross-League Analytics" class="h-9 md:h-14 w-auto flex-shrink-0" />
             <div>
-              <div class="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 leading-none transition-colors duration-200 group-hover:text-[#c8102e]">Cross-League Analytics</div>
+              <div class="text-lg md:text-4xl font-bold tracking-tight text-gray-900 leading-tight transition-colors duration-200 group-hover:text-[#c8102e]">Cross-League Analytics</div>
             </div>
           </div>
-          <div class="flex flex-col items-center md:items-end gap-2">
-            <div class="text-[15px] font-medium text-gray-900">Explore Cross-League <span style="color:#c8102e;">›</span></div>
+          <div class="flex-shrink-0">
+            <div class="text-[15px] font-medium text-gray-900"><span class="hidden md:inline">Explore Cross-League </span><span class="text-xl leading-none md:text-[15px]" style="color:#c8102e;">›</span></div>
           </div>
         </div>
       </div>
