@@ -8,7 +8,6 @@ strategy on each entry determines which category a table falls into:
   date_window → DELETE WHERE _fixture_date BETWEEN ? AND ?
 """
 
-import json
 import logging
 import os
 from datetime import datetime, timezone
